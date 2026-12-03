@@ -7,8 +7,13 @@
         return;
     }
 
+    // Leemos el rol y el correo desde la sesión establecida en el login
     String correoActual = (String) session.getAttribute("correoAdmin");
-    boolean esAdminPrincipal = correoActual != null && correoActual.equalsIgnoreCase("admin@plataforma.ia");
+    String rolUsuario = (String) session.getAttribute("rolUsuario");
+    if (rolUsuario == null) rolUsuario = "Usuario General";
+
+    // Verificamos si es Administrador principal con permisos de escritura/CRUD
+    boolean esAdminPrincipal = rolUsuario.equalsIgnoreCase("Administrador") || (correoActual != null && correoActual.equalsIgnoreCase("admin@plataforma.ia"));
 
     String url = "jdbc:mysql://localhost:3306/plataforma_ia?useUnicode=true&characterEncoding=UTF-8";
     Class.forName("com.mysql.jdbc.Driver");
@@ -21,7 +26,7 @@
         return;
     }
 
-    // Operación CREATE / EDIT (Solo Administrador Principal)
+    // Operación CREATE / EDIT (Solo Administrador)
     if (esAdminPrincipal && "POST".equalsIgnoreCase(request.getMethod()) && request.getParameter("accion") != null) {
         request.setCharacterEncoding("UTF-8");
         String accion = request.getParameter("accion");
@@ -46,7 +51,7 @@
         return;
     }
 
-    // Operación DELETE (Solo Administrador Principal)
+    // Operación DELETE (Solo Administrador)
     if (esAdminPrincipal && request.getParameter("eliminar") != null) {
         PreparedStatement ps = conn.prepareStatement("DELETE FROM tips WHERE id_tip = ?");
         ps.setString(1, request.getParameter("eliminar"));
@@ -62,6 +67,7 @@
     <meta charset="UTF-8">
     <title>Panel de Administración - Plataforma IA (Paleta ECCO)</title>
     <style>
+        /* Paleta ECCO de 5 Colores Integrada */
         :root {
             --ecco-negro: #0B0F12;        /* Fondo general */
             --ecco-verde-oscuro: #2C3A1E; /* Tarjetas y contenedores */
@@ -138,9 +144,10 @@
         <div class="header-bar">
             <div>
                 <h2>Panel de Administración (CRUD)</h2>
+                <!-- Aquí se muestra dinámicamente el nombre y el rol real del usuario -->
                 <p style="color: #A8B89E; font-size: 0.9rem; margin-top: 6px;">
                     Usuario: <strong style="color: var(--ecco-celeste);"><%= session.getAttribute("nombreAdmin") %></strong> 
-                    <%= esAdminPrincipal ? "(Administrador Principal - Control Total)" : "(Colaborador - Solo Lectura)" %>
+                    (<span style="color: var(--ecco-azul-cielo);"><%= rolUsuario %></span> <%= esAdminPrincipal ? "- Control Total" : "- Solo Lectura" %>)
                 </p>
             </div>
             <div>
@@ -179,6 +186,12 @@
                     <a href="admin_panel.jsp" class="btn btn-secondary" style="margin-left: 10px;">Cancelar</a>
                 <% } %>
             </form>
+        <% } else { %>
+            <div style="background: var(--ecco-negro); padding: 15px; border-radius: 8px; border: 1px solid var(--ecco-border); margin-bottom: 25px;">
+                <p style="color: var(--ecco-celeste); font-size: 0.9rem;">
+                    💡 Estás ingresando bajo el perfil de <strong><%= rolUsuario %></strong>. Tienes acceso de consulta a los registros institucionales de la plataforma.
+                </p>
+            </div>
         <% } %>
 
         <h3 style="color: var(--ecco-celeste); font-size: 1.1rem; margin-bottom: 12px;">Registros en la Base de Datos</h3>
