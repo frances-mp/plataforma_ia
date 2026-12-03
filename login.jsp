@@ -6,13 +6,17 @@
         String correoInput = request.getParameter("correo") != null ? request.getParameter("correo").trim() : "";
         String passInput = request.getParameter("password") != null ? request.getParameter("password").trim() : "";
         
+        Connection conn = null;
+        PreparedStatement ps = null;
+        ResultSet rs = null;
+        
         try {
             Class.forName("com.mysql.jdbc.Driver");
-            Connection conn = DriverManager.getConnection("jdbc:mysql://localhost:3306/plataforma_ia?useUnicode=true&characterEncoding=UTF-8", "root", "");
+            conn = DriverManager.getConnection("jdbc:mysql://localhost:3306/plataforma_ia?useUnicode=true&characterEncoding=UTF-8", "root", "");
             
-            PreparedStatement ps = conn.prepareStatement("SELECT * FROM administradores WHERE correo = ?");
+            ps = conn.prepareStatement("SELECT * FROM administradores WHERE correo = ?");
             ps.setString(1, correoInput);
-            ResultSet rs = ps.executeQuery();
+            rs = ps.executeQuery();
             
             if (rs.next()) {
                 String storedHash = rs.getString("password_hash");
@@ -20,7 +24,6 @@
                     session.setAttribute("adminLogueado", true);
                     session.setAttribute("nombreAdmin", rs.getString("nombre"));
                     session.setAttribute("correoAdmin", rs.getString("correo"));
-                    conn.close();
                     response.sendRedirect("admin_panel.jsp");
                     return;
                 } else {
@@ -29,9 +32,12 @@
             } else {
                 mensaje = "El correo electrónico no está registrado.";
             }
-            conn.close();
         } catch (Exception e) {
             mensaje = "Error de conexión: " + e.getMessage();
+        } finally {
+            try { if (rs != null) rs.close(); } catch (Exception e) {}
+            try { if (ps != null) ps.close(); } catch (Exception e) {}
+            try { if (conn != null) conn.close(); } catch (Exception e) {}
         }
     }
 %>
@@ -39,6 +45,7 @@
 <html lang="es">
 <head>
     <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Iniciar Sesión - Plataforma IA (Paleta ECCO)</title>
     <style>
         :root {
@@ -59,9 +66,10 @@
             justify-content: center;
             align-items: center;
             min-height: 100vh;
+            padding: 20px;
         }
 
-        .login-wrapper { width: 100%; max-width: 420px; padding: 20px; }
+        .login-wrapper { width: 100%; max-width: 420px; }
 
         .login-card {
             background: var(--ecco-verde-oscuro);

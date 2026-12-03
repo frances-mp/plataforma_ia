@@ -16,12 +16,18 @@
     boolean esAdminPrincipal = rolUsuario.equalsIgnoreCase("Administrador") || (correoActual != null && correoActual.equalsIgnoreCase("admin@plataforma.ia"));
 
     String url = "jdbc:mysql://localhost:3306/plataforma_ia?useUnicode=true&characterEncoding=UTF-8";
-    Class.forName("com.mysql.jdbc.Driver");
-    Connection conn = DriverManager.getConnection(url, "root", "");
+    Connection conn = null;
+    
+    try {
+        Class.forName("com.mysql.jdbc.Driver");
+        conn = DriverManager.getConnection(url, "root", "");
+    } catch (Exception e) {
+        // Manejo de conexión
+    }
 
     if (request.getParameter("logout") != null) {
         session.invalidate();
-        conn.close();
+        if (conn != null) try { conn.close(); } catch(Exception e) {}
         response.sendRedirect("index.jsp");
         return;
     }
@@ -33,31 +39,45 @@
         String titulo = request.getParameter("titulo");
         String prompt = request.getParameter("prompt");
         
-        if ("crear".equals(accion)) {
-            PreparedStatement ps = conn.prepareStatement("INSERT INTO tips (titulo, consejo, ejemplo_prompt, id_categoria, id_admin) VALUES (?, 'Consejo institucional', ?, 1, 1)");
-            ps.setString(1, titulo);
-            ps.setString(2, prompt);
-            ps.executeUpdate();
-        } else if ("editar".equals(accion)) {
-            String idTip = request.getParameter("id_tip");
-            PreparedStatement ps = conn.prepareStatement("UPDATE tips SET titulo = ?, ejemplo_prompt = ? WHERE id_tip = ?");
-            ps.setString(1, titulo);
-            ps.setString(2, prompt);
-            ps.setString(3, idTip);
-            ps.executeUpdate();
+        PreparedStatement ps = null;
+        try {
+            if ("crear".equals(accion)) {
+                ps = conn.prepareStatement("INSERT INTO tips (titulo, consejo, ejemplo_prompt, id_categoria, id_admin) VALUES (?, 'Consejo institucional', ?, 1, 1)");
+                ps.setString(1, titulo);
+                ps.setString(2, prompt);
+                ps.executeUpdate();
+            } else if ("editar".equals(accion)) {
+                String idTip = request.getParameter("id_tip");
+                ps = conn.prepareStatement("UPDATE tips SET titulo = ?, ejemplo_prompt = ? WHERE id_tip = ?");
+                ps.setString(1, titulo);
+                ps.setString(2, prompt);
+                ps.setString(3, idTip);
+                ps.executeUpdate();
+            }
+        } catch(Exception e) {
+            // Manejo de error en escritura
+        } finally {
+            if (ps != null) try { ps.close(); } catch(Exception e) {}
+            if (conn != null) try { conn.close(); } catch(Exception e) {}
         }
         response.sendRedirect("admin_panel.jsp");
-        conn.close();
         return;
     }
 
     // Operación DELETE (Solo Administrador)
     if (esAdminPrincipal && request.getParameter("eliminar") != null) {
-        PreparedStatement ps = conn.prepareStatement("DELETE FROM tips WHERE id_tip = ?");
-        ps.setString(1, request.getParameter("eliminar"));
-        ps.executeUpdate();
+        PreparedStatement ps = null;
+        try {
+            ps = conn.prepareStatement("DELETE FROM tips WHERE id_tip = ?");
+            ps.setString(1, request.getParameter("eliminar"));
+            ps.executeUpdate();
+        } catch(Exception e) {
+            // Manejo de error en borrado
+        } finally {
+            if (ps != null) try { ps.close(); } catch(Exception e) {}
+            if (conn != null) try { conn.close(); } catch(Exception e) {}
+        }
         response.sendRedirect("admin_panel.jsp");
-        conn.close();
         return;
     }
 %>
@@ -65,6 +85,7 @@
 <html lang="es">
 <head>
     <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Panel de Administración - Plataforma IA (Paleta ECCO)</title>
     <style>
         /* Paleta ECCO de 5 Colores Integrada */
@@ -83,6 +104,7 @@
         
         .container { 
             max-width: 1000px; 
+            width: 100%;
             margin: 0 auto; 
             background: var(--ecco-verde-oscuro); 
             padding: 35px; 
@@ -163,14 +185,22 @@
                 String editTitulo = "";
                 String editPrompt = "";
                 String accionForm = "crear";
-                if (editId != null) {
-                    PreparedStatement psEdit = conn.prepareStatement("SELECT * FROM tips WHERE id_tip = ?");
-                    psEdit.setString(1, editId);
-                    ResultSet rsEdit = psEdit.executeQuery();
-                    if (rsEdit.next()) {
-                        editTitulo = rsEdit.getString("titulo");
-                        editPrompt = rsEdit.getString("ejemplo_prompt");
-                        accionForm = "editar";
+                if (editId != null && conn != null) {
+                    PreparedStatement psEdit = null;
+                    ResultSet rsEdit = null;
+                    try {
+                        psEdit = conn.prepareStatement("SELECT * FROM tips WHERE id_tip = ?");
+                        psEdit.setString(1, editId);
+                        rsEdit = psEdit.executeQuery();
+                        if (rsEdit.next()) {
+                            editTitulo = rsEdit.getString("titulo");
+                            editPrompt = rsEdit.getString("ejemplo_prompt");
+                            accionForm = "editar";
+                        }
+                    } catch(Exception e) {
+                    } finally {
+                        if (rsEdit != null) try { rsEdit.close(); } catch(Exception e) {}
+                        if (psEdit != null) try { psEdit.close(); } catch(Exception e) {}
                     }
                 }
             %>
@@ -203,24 +233,41 @@
                 <th>Acciones</th>
             </tr>
             <%
-                Statement st = conn.createStatement();
-                ResultSet rs = st.executeQuery("SELECT * FROM tips");
-                while (rs.next()) {
+                Statement st = null;
+                ResultSet rs = null;
+                try {
+                    if (conn != null) {
+                        st = conn.createStatement();
+                        rs = st.executeQuery("SELECT * FROM tips");
+                        while (rs.next()) {
+                            int idTip = rs.getInt("id_tip");
+                            String tituloTip = rs.getString("titulo");
+                            String promptTip = rs.getString("ejemplo_prompt");
             %>
             <tr>
-                <td><%= rs.getInt("id_tip") %></td>
-                <td><%= rs.getString("titulo") %></td>
-                <td><%= rs.getString("ejemplo_prompt") %></td>
+                <td><%= idTip %></td>
+                <td><%= (tituloTip != null) ? tituloTip : "" %></td>
+                <td><%= (promptTip != null) ? promptTip : "" %></td>
                 <td>
                     <% if (esAdminPrincipal) { %>
-                        <a href="admin_panel.jsp?edit_id=<%= rs.getInt("id_tip") %>" style="color: var(--ecco-azul-cielo); text-decoration: none; margin-right: 15px; font-weight: bold;">Modificar</a>
-                        <a href="admin_panel.jsp?eliminar=<%= rs.getInt("id_tip") %>" style="color: #E57373; text-decoration: none; font-weight: bold;" onclick="return confirm('¿Seguro que deseas eliminar este registro?')">Eliminar</a>
+                        <a href="admin_panel.jsp?edit_id=<%= idTip %>" style="color: var(--ecco-azul-cielo); text-decoration: none; margin-right: 15px; font-weight: bold;">Modificar</a>
+                        <a href="admin_panel.jsp?eliminar=<%= idTip %>" style="color: #E57373; text-decoration: none; font-weight: bold;" onclick="return confirm('¿Seguro que deseas eliminar este registro?')">Eliminar</a>
                     <% } else { %>
                         <span style="color: #A8B89E; font-size: 0.85rem;">Solo lectura</span>
                     <% } %>
                 </td>
             </tr>
-            <% } conn.close(); %>
+            <% 
+                        }
+                    }
+                } catch(Exception e) {
+                    out.println("<tr><td colspan='4' style='color: red;'>Error al cargar registros: " + e.getMessage() + "</td></tr>");
+                } finally {
+                    if (rs != null) try { rs.close(); } catch(Exception e) {}
+                    if (st != null) try { st.close(); } catch(Exception e) {}
+                    if (conn != null) try { conn.close(); } catch(Exception e) {}
+                }
+            %>
         </table>
     </div>
 </body>

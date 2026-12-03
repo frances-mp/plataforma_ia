@@ -8,6 +8,7 @@
 <html lang="es">
 <head>
     <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Plataforma WEB de Aprendizaje, Tips, Consejos y Normatividades para la IA Generativa – IA Agéntica</title>
     <style>
         :root {
@@ -20,7 +21,7 @@
         }
         * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', system-ui, sans-serif; }
         body { background-color: var(--ecco-negro); color: var(--ecco-celeste); padding: 40px; }
-        .container { max-width: 900px; margin: 0 auto; background: var(--ecco-verde-oscuro); padding: 40px; border-radius: 12px; border: 1px solid var(--ecco-border); box-shadow: 0 10px 30px rgba(0,0,0,0.5); text-align: center; }
+        .container { max-width: 900px; width: 100%; margin: 0 auto; background: var(--ecco-verde-oscuro); padding: 40px; border-radius: 12px; border: 1px solid var(--ecco-border); box-shadow: 0 10px 30px rgba(0,0,0,0.5); text-align: center; }
         h1 { font-size: 1.5rem; margin-bottom: 25px; line-height: 1.4; color: var(--ecco-celeste); }
         p { color: #C2D0B6; font-size: 0.95rem; margin-bottom: 30px; line-height: 1.6; }
         .nav-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 15px; margin-bottom: 30px; }
@@ -29,6 +30,13 @@
         .session-bar { margin-top: 25px; border-top: 1px solid var(--ecco-border); padding-top: 20px; }
         .btn { display: inline-block; padding: 10px 20px; background: var(--ecco-azul-cielo); color: var(--ecco-negro); font-weight: bold; text-decoration: none; border-radius: 6px; font-size: 0.9rem; }
         .btn:hover { background: #85B8DE; }
+
+        /* Adaptabilidad para pantallas móviles pequeñas */
+        @media (max-width: 600px) {
+            body { padding: 15px; }
+            .container { padding: 20px; }
+            .nav-grid { grid-template-columns: 1fr; }
+        }
     </style>
 </head>
 <body>
