@@ -313,7 +313,7 @@
         </div>
     </main>
 
-    <!-- Pie de Página Institucional (Footer) con espacio superior -->
+    <!-- Footer-->
     <footer style="margin-top: 80px; padding: 25px 20px; background-color: var(--ecco-verde-oscuro); border-top: 1px solid var(--ecco-border); text-align: center; color: var(--ecco-celeste);">
         <div style="max-width: 900px; margin: 0 auto; font-size: 0.85rem; line-height: 1.6;">
             <p style="margin-bottom: 8px;"><strong>Plataforma WEB de Aprendizaje - IA Generativa e IA Agéntica</strong></p>

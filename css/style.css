@@ -38,6 +38,7 @@ body.page-login {
     flex-direction: column;
     min-height: 100vh;
     padding: 0;
+    background-color: var(--ecco-negro);
 }
 
 body.page-login main {
@@ -147,7 +148,6 @@ main {
     z-index: 1;
 }
 
-/* Espacio del logo en el Home */
 .home-logo {
     width: 120px;
     height: auto;
@@ -284,11 +284,15 @@ main {
 }
 
 /* =========================================================
-2. CONTENEDORES, BOTONES Y TARJETAS DE MÓDULOS INTERNOS
+2. CONTENEDORES, BOTONES Y TARJETAS (ESTANDARIZADOS)
 ========================================================= */
+.container, .container-admin, .docs-main-content, .login-card {
+    width: 100%;
+    box-sizing: border-box;
+}
+
 .container {
     max-width: 920px;
-    width: 100%;
     margin: 40px auto;
     background: rgba(44, 58, 30, 0.85);
     backdrop-filter: blur(10px);
@@ -301,7 +305,9 @@ main {
     animation: fadeInUp 0.6s ease forwards;
 }
 
-.container-admin { max-width: 1000px; }
+.container-admin { 
+    max-width: 1000px; 
+}
 
 .header-bar {
     display: flex;
@@ -312,34 +318,56 @@ main {
     padding-bottom: 15px;
 }
 
-.header-bar h2 { color: var(--ecco-celeste); font-size: 1.2rem; }
+.header-bar h2 { 
+    color: var(--ecco-celeste); 
+    font-size: 1.2rem; 
+}
 
-.btn {
+/* Estandarización unificada de botones para idéntico tamaño */
+.btn, .btn-admin, .tab-btn, .btn-acceder, .btn-registrar-link {
+    width: 100%;
     display: inline-flex;
     align-items: center;
     justify-content: center;
     gap: 8px;
-    padding: 11px 22px;
-    background: var(--ecco-azul-cielo);
-    color: var(--ecco-negro);
+    padding: 11px 18px;
+    border-radius: 6px;
     font-weight: bold;
-    text-decoration: none;
-    border-radius: 8px;
-    border: none;
-    cursor: pointer;
     font-size: 0.9rem;
+    cursor: pointer;
+    box-sizing: border-box;
+    text-decoration: none;
     transition: all 0.25s ease;
+    border: none;
 }
 
+.btn {
+    background: var(--ecco-azul-cielo);
+    color: var(--ecco-negro);
+}
 .btn:hover { background: #85B8DE; transform: translateY(-2px); }
-.btn-block { width: 100%; margin-top: 10px; }
-.btn-admin { background: var(--ecco-verde-oliva); color: #ffffff; }
-.btn-secondary { background: var(--ecco-negro); color: var(--ecco-celeste); border: 1px solid var(--ecco-border); }
+
+.btn-admin { 
+    background: var(--ecco-verde-oliva); 
+    color: #ffffff; 
+}
+
+.btn-secondary { 
+    background: var(--ecco-negro); 
+    color: var(--ecco-celeste); 
+    border: 1px solid var(--ecco-border); 
+}
 .btn-secondary:hover { background: var(--ecco-verde-oliva); color: #fff; }
-.btn-danger { background: var(--ecco-danger); color: #fff; }
+
+.btn-danger { 
+    background: var(--ecco-danger); 
+    color: #fff; 
+}
 .btn-danger:hover { background: #8B2626; }
 
 .btn-regresar {
+    display: inline-flex;
+    width: auto;
     padding: 8px 14px;
     background: var(--ecco-negro);
     color: var(--ecco-celeste);
@@ -352,7 +380,7 @@ main {
 }
 .btn-regresar:hover { background: var(--ecco-verde-oliva); color: #fff; }
 
-/* Tarjetas de Contenido con Animación y Efecto 3D Hover */
+/* Tarjetas de Contenido estandarizadas */
 .card {
     background: var(--ecco-negro);
     padding: 20px;
@@ -409,6 +437,7 @@ main {
 
 .btn-leer, .btn-copiar {
     display: inline-block;
+    width: auto;
     padding: 6px 14px;
     background: var(--ecco-azul-cielo);
     color: var(--ecco-negro);
@@ -470,7 +499,7 @@ main {
 .modalClose:hover { background: var(--ecco-azul-cielo); color: var(--ecco-negro); }
 
 /* =========================================================
-4. LOGIN, REGISTRO Y PANEL DE ADMINISTRACIÓN
+4. LOGIN, REGISTRO Y FORMULARIOS (INPUTS ESTANDARIZADOS)
 ========================================================= */
 .login-main-container {
     flex: 1;
@@ -518,15 +547,24 @@ main {
 .form-group { margin-bottom: 18px; }
 .form-group label { display: block; font-size: 0.85rem; color: #A8B89E; margin-bottom: 6px; font-weight: 600; }
 
-.form-control {
-    width: 100%; padding: 12px;
+/* Estandarización absoluta de todos los campos de entrada */
+.form-control, input[type="text"], input[type="email"], input[type="password"], select, textarea {
+    width: 100% !important;
+    min-height: 44px;
+    padding: 11px 15px;
     margin-bottom: 15px;
     background: var(--ecco-negro);
     border: 1px solid var(--ecco-border);
     color: var(--ecco-celeste);
-    border-radius: 8px; font-size: 0.95rem;
+    border-radius: 8px;
+    font-size: 0.95rem;
+    box-sizing: border-box;
 }
-.form-control:focus { outline: none; border-color: var(--ecco-azul-cielo); }
+
+.form-control:focus, input:focus, select:focus, textarea:focus { 
+    outline: none; 
+    border-color: var(--ecco-azul-cielo); 
+}
 
 .error {
     background: rgba(168, 50, 50, 0.2);
@@ -552,33 +590,15 @@ main {
 }
 
 .btn-acceder {
-    flex: 1;
-    padding: 11px;
     background: var(--ecco-azul-cielo);
     color: var(--ecco-negro);
-    border: none;
-    border-radius: 6px;
-    font-weight: bold;
-    cursor: pointer;
-    font-size: 0.9rem;
-    transition: background 0.2s;
 }
 .btn-acceder:hover { background: #85B8DE; }
 
 .btn-registrar-link {
-    flex: 1;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    padding: 11px;
     background: var(--ecco-negro);
     color: var(--ecco-celeste);
     border: 1px solid var(--ecco-border);
-    border-radius: 6px;
-    font-weight: bold;
-    text-decoration: none;
-    font-size: 0.9rem;
-    transition: background 0.2s, color 0.2s;
     text-align: center;
 }
 .btn-registrar-link:hover {
@@ -592,39 +612,32 @@ main {
 }
 .back-link:hover { text-decoration: underline; }
 
+/* Estandarización de Tablas */
 table {
-    width: 100%;
+    width: 100% !important;
     border-collapse: collapse;
     margin-top: 20px;
     background: var(--ecco-negro);
     border-radius: 8px;
     overflow: hidden;
+    box-sizing: border-box;
 }
-th, td { padding: 14px; border: 1px solid var(--ecco-border); text-align: left; font-size: 0.9rem; }
-th { background: var(--ecco-verde-oscuro); color: var(--ecco-celeste); font-weight: 600; }
+th, td { 
+    padding: 14px; 
+    border: 1px solid var(--ecco-border); 
+    text-align: left; 
+    font-size: 0.9rem; 
+}
+th { 
+    background: var(--ecco-verde-oscuro); 
+    color: var(--ecco-celeste); 
+    font-weight: 600; 
+}
 tr:hover { background: rgba(255,255,255,0.02); }
 
 /* =========================================================
-5. BOTÓN FLOTANTE SUBIR Y ANIMACIONES
+5. ANIMACIONES
 ========================================================= */
-.btn-subir {
-    position: fixed;
-    bottom: 25px; right: 25px;
-    width: 45px; height: 45px;
-    background-color: var(--ecco-azul-cielo);
-    color: var(--ecco-negro);
-    border: 1px solid var(--ecco-border);
-    border-radius: 50%;
-    font-size: 20px; font-weight: bold;
-    cursor: pointer;
-    display: none;
-    align-items: center; justify-content: center;
-    box-shadow: 0 4px 12px rgba(0,0,0,0.5);
-    z-index: 9999;
-    transition: 0.2s;
-}
-.btn-subir:hover { background-color: #85B8DE; transform: translateY(-3px); }
-
 @keyframes fadeInUp {
     from { opacity: 0; transform: translateY(25px); }
     to { opacity: 1; transform: translateY(0); }
@@ -652,7 +665,7 @@ tr:hover { background: rgba(255,255,255,0.02); }
 }
 
 .tab-btn {
-    padding: 9px 18px;
+    width: auto;
     background: var(--ecco-negro);
     color: var(--ecco-celeste);
     border: 1px solid var(--ecco-border);
@@ -722,16 +735,67 @@ tr:hover { background: rgba(255,255,255,0.02); }
     border: 1px dashed var(--ecco-border);
 }
 
-@media (max-width: 768px) {
+/* =========================================================
+7. DISEÑO DE DOCUMENTACIÓN TÉCNICA (3 Columnas - Referencia)
+========================================================= */
+.docs-layout {
+    display: grid;
+    grid-template-columns: 240px 1fr 220px;
+    gap: 20px;
+    max-width: 1350px;
+    margin: 30px auto;
+    padding: 0 20px;
+    align-items: start;
+}
+
+.docs-sidebar, .docs-toc {
+    background: rgba(44, 58, 30, 0.75);
+    border: 1px solid var(--ecco-border);
+    border-radius: 10px;
+    padding: 20px;
+    position: sticky;
+    top: 20px;
+}
+
+.docs-sidebar h3, .docs-toc h4 {
+    color: var(--ecco-celeste);
+    font-size: 0.9rem;
+    margin-bottom: 15px;
+    text-transform: uppercase;
+}
+
+.docs-sidebar ul, .docs-toc ul {
+    list-style: none;
+    padding: 0;
+}
+
+.docs-sidebar li, .docs-toc li {
+    margin-bottom: 10px;
+}
+
+.docs-sidebar a, .docs-toc a {
+    color: #C2D0B6;
+    text-decoration: none;
+    font-size: 0.85rem;
+    transition: color 0.2s;
+}
+
+.docs-sidebar a:hover, .docs-toc a:hover {
+    color: var(--ecco-azul-cielo);
+}
+
+@media (max-width: 950px) {
+    .docs-layout {
+        grid-template-columns: 1fr;
+    }
     .hero-section h1 { font-size: 1.5rem; }
     .container-home, .container { padding: 25px; }
     .nav-grid { grid-template-columns: 1fr; }
-    body.page-interna { padding: 0; }
 }
 
 /* =========================================================
-7. FOOTER INSTITUCIONAL (CON ESPACIO SUPERIOR)
-   ========================================================= */
+8. FOOTER INSTITUCIONAL
+========================================================= */
 footer {
     padding: 25px 20px;
     background-color: var(--ecco-verde-oscuro);
@@ -763,74 +827,4 @@ footer .footer-content p:nth-child(2) {
 footer .footer-content p:nth-child(3) {
     font-size: 0.78rem;
     color: #8FA87B;
-}
-
-/* Estilos específicos para el módulo de Login y Registro */
-body.page-login {
-    background-color: var(--ecco-negro);
-    color: var(--ecco-celeste);
-    display: flex;
-    flex-direction: column;
-    min-height: 100vh;
-}
-
-.login-main-container {
-    flex: 1;
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    padding: 30px 20px;
-}
-
-.action-buttons {
-    display: flex;
-    gap: 12px;
-    margin-top: 20px;
-    margin-bottom: 15px;
-}
-
-.btn-acceder {
-    flex: 1;
-    padding: 11px;
-    background: var(--ecco-azul-cielo);
-    color: var(--ecco-negro);
-    border: none;
-    border-radius: 6px;
-    font-weight: bold;
-    cursor: pointer;
-    font-size: 0.9rem;
-    transition: background 0.2s;
-}
-.btn-acceder:hover {
-    background: #85B8DE;
-}
-
-.btn-registrar-link {
-    flex: 1;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    padding: 11px;
-    background: var(--ecco-negro);
-    color: var(--ecco-celeste);
-    border: 1px solid var(--ecco-border);
-    border-radius: 6px;
-    font-weight: bold;
-    text-decoration: none;
-    font-size: 0.9rem;
-    transition: background 0.2s, color 0.2s;
-    text-align: center;
-}
-.btn-registrar-link:hover {
-    background: var(--ecco-verde-oliva);
-    color: #fff;
-}
-
-.footer-institucional {
-    margin-top: 80px; 
-    padding: 25px 20px; 
-    background-color: var(--ecco-verde-oscuro); 
-    border-top: 1px solid var(--ecco-border); 
-    text-align: center; 
-    color: var(--ecco-celeste);
 }

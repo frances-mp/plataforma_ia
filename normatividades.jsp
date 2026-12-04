@@ -1,7 +1,7 @@
 <%@ page import="java.sql.*" %>
-<%@ page contentType="text/html;charset=UTF-8" language="java" %>
+<%@ page contentType="text/html;charset=UTF-8" pageEncoding="UTF-8" language="java" %>
 <%
-    String url = "jdbc:mysql://localhost:3306/plataforma_ia?useUnicode=true&characterEncoding=UTF-8";
+    String url = "jdbc:mysql://localhost:3306/plataforma_ia?useUnicode=true&characterEncoding=UTF-8&useSSL=false";
     Connection conn = null;
     Statement st = null;
     ResultSet rs = null;
@@ -15,11 +15,10 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Módulo de Normatividades</title>
+    <title>Módulo de Normatividades - Plataforma IA</title>
     <link rel="stylesheet" href="css/style.css">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
     <style>
-        /* Estilos específicos integrados para el Header unificado */
         header {
             background-color: var(--ecco-verde-oscuro);
             border-bottom: 1px solid var(--ecco-border);
@@ -66,6 +65,57 @@
         nav a:hover {
             color: var(--ecco-azul-cielo);
         }
+
+        /* Estilo para los enlaces de la barra lateral en el formato de 3 columnas */
+        .sidebar-link {
+            display: block;
+            width: 100%;
+            padding: 10px 15px;
+            background: rgba(11, 15, 18, 0.4);
+            border: 1px solid var(--ecco-border);
+            color: #C2D0B6;
+            border-radius: 6px;
+            text-decoration: none;
+            margin-bottom: 8px;
+            font-size: 0.88rem;
+            box-sizing: border-box;
+            transition: all 0.2s ease;
+        }
+        .sidebar-link:hover, .sidebar-link.active {
+            background: var(--ecco-azul-cielo);
+            color: var(--ecco-verde-oscuro);
+            font-weight: bold;
+        }
+
+        /* =========================================================
+           BOTÓN FLOTANTE AZUL CLÁSICO
+           ========================================================= */
+        .btn-subir {
+            position: fixed;
+            bottom: 25px;
+            right: 25px;
+            width: 48px;
+            height: 48px;
+            background-color: var(--ecco-azul-cielo);
+            color: var(--ecco-negro);
+            border: 1px solid var(--ecco-border);
+            border-radius: 50%;
+            font-size: 22px;
+            font-weight: bold;
+            cursor: pointer;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 6px 16px rgba(0, 0, 0, 0.6);
+            z-index: 9999;
+            transition: all 0.2s ease;
+        }
+
+        .btn-subir:hover {
+            background-color: #85B8DE;
+            transform: translateY(-4px);
+            box-shadow: 0 8px 20px rgba(108, 166, 205, 0.4);
+        }
     </style>
 </head>
 <body class="page-interna">
@@ -85,52 +135,77 @@
         </nav>
     </header>
 
-    <div class="container">
-        <div class="header-bar">
-            <h2><i class="fa-solid fa-scale-balanced"></i> Módulo de Normatividades y Uso Ético</h2>
-        </div>
+    <!-- Estructura de 3 Columnas (Diseño Documentación) -->
+    <div class="docs-layout">
+        
+        <!-- COLUMNA 1: Barra lateral de navegación / Módulos -->
+        <aside class="docs-sidebar">
+            <h3>Módulos</h3>
+            <a href="tips.jsp" class="sidebar-link"><i class="fa-solid fa-lightbulb"></i> Tips y Prompts</a>
+            <a href="guias.jsp" class="sidebar-link"><i class="fa-solid fa-book"></i> Guías</a>
+            <a href="consejos.jsp" class="sidebar-link"><i class="fa-solid fa-star"></i> Consejos</a>
+            <a href="normatividades.jsp" class="sidebar-link active"><i class="fa-solid fa-scale-balanced"></i> Normativas</a>
+        </aside>
 
-        <div class="search-filter-bar">
-            <input type="text" id="buscadorModulo" class="search-input" placeholder="Buscar normativa, ley o artículo...">
+        <!-- COLUMNA 2: Contenido Principal -->
+        <main class="docs-main-content" style="background: rgba(44, 58, 30, 0.85); padding: 30px; border-radius: 12px; border: 1px solid var(--ecco-border);">
+            <div class="header-bar" style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+                <h2 style="color: var(--ecco-celeste); font-size: 1.3rem;"><i class="fa-solid fa-scale-balanced"></i> Módulo de Normatividades y Uso Ético</h2>
+            </div>
+
+            <div class="search-filter-bar" style="margin-bottom: 20px;">
+                <input type="text" id="buscadorModulo" class="search-input" placeholder="Buscar normativa, ley o artículo...">
                 <select id="filtroModulo" class="filter-select">
-            <option value="todos">Todas las normativas</option>
-            <option value="reglamentación internacional">Reglamentación Internacional</option>
-            <option value="política institucional">Política Institucional</option>
-            <option value="ética y transparencia">Ética y Transparencia</option>
+                    <option value="todos">Todas las normativas</option>
+                    <option value="reglamentación internacional">Reglamentación Internacional</option>
+                    <option value="política institucional">Política Institucional</option>
+                    <option value="ética y transparencia">Ética y Transparencia</option>
                 </select>
-        </div>
+            </div>
 
-        <%
-            try {
-                if (conn != null) {
-                    st = conn.createStatement();
-                    rs = st.executeQuery("SELECT * FROM normatividades");
-                    while(rs.next()) {
-                        String tipoNorma = rs.getString("tipo_norma");
-                        String titulo = rs.getString("titulo");
-                        String documento = rs.getString("documento");
-                        Date fecha = rs.getDate("fecha_actualizacion");
-        %>
-        <div class="card filtrable" data-categoria="<%= tipoNorma != null ? tipoNorma.toLowerCase() : "" %>">
-            <span class="badge"><%= (tipoNorma != null) ? tipoNorma : "General" %></span>
-            <h3><%= (titulo != null) ? titulo : "" %></h3>
-            <p><%= (documento != null) ? documento : "" %></p>
-            <span class="fecha">Actualización: <%= (fecha != null) ? fecha.toString() : "N/D" %></span>
-        </div>
-        <% 
+            <%
+                try {
+                    if (conn != null) {
+                        st = conn.createStatement();
+                        rs = st.executeQuery("SELECT * FROM normatividades");
+                        while(rs.next()) {
+                            String tipoNorma = rs.getString("tipo_norma");
+                            String titulo = rs.getString("titulo");
+                            String documento = rs.getString("documento");
+                            Date fecha = rs.getDate("fecha_actualizacion");
+            %>
+            <div class="card filtrable" data-categoria="<%= tipoNorma != null ? tipoNorma.toLowerCase() : "" %>" style="margin-bottom: 15px;">
+                <span class="badge"><%= (tipoNorma != null) ? tipoNorma : "General" %></span>
+                <h3><%= (titulo != null) ? titulo : "" %></h3>
+                <p><%= (documento != null) ? documento : "" %></p>
+                <span class="fecha">Actualización: <%= (fecha != null) ? fecha.toString() : "N/D" %></span>
+            </div>
+            <% 
+                        }
                     }
+                } catch (Exception e) {
+                    out.println("<p style='color: #E57373;'>Error al cargar las normatividades: " + e.getMessage() + "</p>");
+                } finally {
+                    try { if (rs != null) rs.close(); } catch (Exception e) {}
+                    try { if (st != null) st.close(); } catch (Exception e) {}
+                    try { if (conn != null) conn.close(); } catch (Exception e) {}
                 }
-            } catch (Exception e) {
-                out.println("<p style='color: red;'>Error al cargar las normatividades: " + e.getMessage() + "</p>");
-            } finally {
-                try { if (rs != null) rs.close(); } catch (Exception e) {}
-                try { if (st != null) st.close(); } catch (Exception e) {}
-                try { if (conn != null) conn.close(); } catch (Exception e) {}
-            }
-        %>
-        <div id="sinResultados" class="no-results">No se encontraron normatividades que coincidan con tu búsqueda.</div>
+            %>
+            <div id="sinResultados" class="no-results">No se encontraron normatividades que coincidan con tu búsqueda.</div>
+        </main>
+
+        <!-- COLUMNA 3: Tabla de Contenido / Acciones Rápidas -->
+        <aside class="docs-toc">
+            <h4>Navegación</h4>
+            <ul>
+                <li><a href="index.jsp"><i class="fa-solid fa-house"></i> Inicio</a></li>
+                <li><a href="admin_panel.jsp"><i class="fa-solid fa-gauge"></i> Panel Admin</a></li>
+            </ul>
+        </aside>
+
     </div>
 
+    <!-- Botón flotante azul clásico para subir -->
     <button id="btnSubir" class="btn-subir" title="Ir arriba">↑</button>
 
     <!-- Pie de Página Institucional (Footer) con espacio superior -->
