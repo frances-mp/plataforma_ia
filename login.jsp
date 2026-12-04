@@ -28,10 +28,17 @@
                     session.setAttribute("nombreAdmin", rs.getString("nombre"));
                     session.setAttribute("correoAdmin", rs.getString("correo"));
                     
-                    String rol = correoInput.equalsIgnoreCase("admin@plataforma.ia") ? "Administrador" : "Usuario General";
-                    session.setAttribute("rolUsuario", rol);
+                    String rolBD = rs.getString("rol");
+                    session.setAttribute("rolUsuario", rolBD);
                     
-                    response.sendRedirect("admin_panel.jsp");
+                    // REDIRECCIÓN SEGÚN EL ROL:
+                    // Administrador -> Panel de Control (con permisos de edición/eliminación)
+                    // Estudiante / Usuario General -> Guías (solo lectura)
+                    if ("Administrador".equalsIgnoreCase(rolBD)) {
+                        response.sendRedirect("admin_panel.jsp");
+                    } else {
+                        response.sendRedirect("guias.jsp");
+                    }
                     return;
                 } else {
                     mensaje = "Contraseña incorrecta.";
@@ -76,7 +83,6 @@
             min-height: 100vh;
         }
 
-        /* Header y Nav semántico integrado con el logo y texto completo */
         header {
             background-color: var(--ecco-verde-oscuro);
             border-bottom: 1px solid var(--ecco-border);
@@ -124,7 +130,6 @@
             color: var(--ecco-azul-cielo);
         }
 
-        /* Main principal */
         main {
             flex: 1;
             display: flex;
@@ -241,19 +246,6 @@
             background: var(--ecco-verde-oliva);
             color: #fff;
         }
-
-        .back-link {
-            display: block;
-            text-align: center;
-            color: #C2D0B6;
-            text-decoration: none;
-            font-size: 0.82rem;
-            margin-top: 15px;
-        }
-        .back-link:hover {
-            color: var(--ecco-azul-cielo);
-            text-decoration: underline;
-        }
     </style>
 </head>
 <body>
@@ -262,7 +254,7 @@
     <div class="parallax-bg"></div>
     <div class="parallax-grid"></div>
 
-    <!-- Header Semántico con Nav y el Logotipo + Título Completo -->
+    <!-- Header Semántico -->
     <header>
         <nav>
             <div class="header-brand">
@@ -273,7 +265,7 @@
         </nav>
     </header>
 
-    <!-- Main Semántico con el Contenido Principal -->
+    <!-- Main con la Tarjeta de Inicio de Sesión Centrada -->
     <main>
         <div class="login-card">
             <div class="brand-logo">
@@ -289,7 +281,7 @@
             <form method="POST" accept-charset="UTF-8">
                 <div class="form-group">
                     <label for="correo">Correo Electrónico</label>
-                    <input type="email" id="correo" name="correo" placeholder="admin@plataforma.ia" required>
+                    <input type="email" id="correo" name="correo" placeholder="usuario@gmail.com" required>
                 </div>
                 
                 <div class="form-group">
@@ -297,7 +289,6 @@
                     <input type="password" id="password" name="password" placeholder="••••••••" required>
                 </div>
 
-                <!-- Contenedor distribuido con los dos botones principales -->
                 <div class="action-buttons">
                     <button type="submit" class="btn-acceder">
                         <i class="fa-solid fa-right-to-bracket"></i> ACCEDER
@@ -308,16 +299,12 @@
                     </a>
                 </div>
             </form>
-
-            
         </div>
     </main>
 
-    <!-- Footer-->
+    <!-- Footer -->
     <footer style="margin-top: 80px; padding: 25px 20px; background-color: var(--ecco-verde-oscuro); border-top: 1px solid var(--ecco-border); text-align: center; color: var(--ecco-celeste);">
         <div style="max-width: 900px; margin: 0 auto; font-size: 0.85rem; line-height: 1.6;">
-            <p style="margin-bottom: 8px;"><strong>Plataforma WEB de Aprendizaje - IA Generativa e IA Agéntica</strong></p>
-            <p style="color: #C2D0B6; margin-bottom: 12px;">Universidad de Londres | Licenciatura en Tecnologías de la Información</p>
             <p style="font-size: 0.78rem; color: #8FA87B;">&copy; 2026 Todos los derechos reservados. Uso académico e institucional.</p>
         </div>
     </footer>
