@@ -1,6 +1,10 @@
 <%@ page import="java.sql.*" %>
 <%@ page contentType="text/html;charset=UTF-8" pageEncoding="UTF-8" language="java" %>
 <%
+    // Detectamos si hay un Administrador con sesión activa (sin bloquear el acceso público)
+    String rolActual = (String) session.getAttribute("rolUsuario");
+    boolean esAdmin = (session.getAttribute("adminLogueado") != null && "Administrador".equalsIgnoreCase(rolActual));
+
     String url = "jdbc:mysql://localhost:3306/plataforma_ia?useUnicode=true&characterEncoding=UTF-8&useSSL=false";
     Connection conn = null;
     Statement st = null;
@@ -131,7 +135,11 @@
                 <img src="img/logo.png" alt="Logo" class="header-logo">
                 <h1>Plataforma WEB de Aprendizaje, Tips y Normatividades para la IA Generativa y Agéntica</h1>
             </div>
-            <a href="index.jsp">← Volver al Inicio</a>
+            <% if (session.getAttribute("adminLogueado") != null) { %>
+                <a href="logout.jsp">Cerrar Sesión →</a>
+            <% } else { %>
+                <a href="index.jsp">← Volver al Inicio</a>
+            <% } %>
         </nav>
     </header>
 
@@ -183,8 +191,21 @@
                 <span class="<%= claseBadge %>">Nivel: <%= textoNivel %></span>
                 <h3><%= (titulo != null) ? titulo : "" %></h3>
                 <p><%= (leccionBreve != null) ? leccionBreve : "" %></p>
-                <div class="clearfix">
+                
+                <div class="clearfix" style="display: flex; justify-content: space-between; align-items: center; margin-top: 10px;">
                     <a href="#modal_<%= idGuia %>" class="btn-leer">LEER LECCIÓN</a>
+
+                    <!-- SOLO ADMINISTRADOR: Botones Editar y Eliminar -->
+                    <% if (esAdmin) { %>
+                        <div style="display: flex; gap: 8px;">
+                            <a href="editarGuia.jsp?id=<%= idGuia %>" style="background: var(--ecco-azul-cielo); color: var(--ecco-negro); padding: 6px 14px; border-radius: 4px; text-decoration: none; font-weight: bold; font-size: 0.8rem;">
+                                <i class="fa-solid fa-pen"></i> EDITAR
+                            </a>
+                            <a href="eliminarGuia.jsp?id=<%= idGuia %>" style="background: #c83232; color: #fff; padding: 6px 14px; border-radius: 4px; text-decoration: none; font-weight: bold; font-size: 0.8rem;" onclick="return confirm('¿Estás seguro de eliminar esta guía?');">
+                                <i class="fa-solid fa-trash"></i> ELIMINAR
+                            </a>
+                        </div>
+                    <% } %>
                 </div>
             </div>
 
@@ -216,7 +237,12 @@
             <h4>Navegación</h4>
             <ul>
                 <li><a href="index.jsp"><i class="fa-solid fa-house"></i> Inicio</a></li>
-                <li><a href="admin_panel.jsp"><i class="fa-solid fa-gauge"></i> Panel Admin</a></li>
+                <% if (esAdmin) { %>
+                    <li style="margin-top: 10px; border-top: 1px solid var(--ecco-border); padding-top: 10px;">
+                        <a href="nuevaGuia.jsp" style="color: var(--ecco-azul-cielo); font-weight: bold;"><i class="fa-solid fa-plus"></i> Agregar Guía</a>
+                    </li>
+                    <li><a href="admin_panel.jsp"><i class="fa-solid fa-gauge"></i> Panel Admin</a></li>
+                <% } %>
             </ul>
         </aside>
 
@@ -225,11 +251,9 @@
     <!-- Botón flotante azul clásico para subir -->
     <button id="btnSubir" class="btn-subir" title="Ir arriba">↑</button>
 
-    <!-- Pie de Página Institucional (Footer) con espacio superior -->
+    <!-- Footer-->
     <footer style="margin-top: 80px; padding: 25px 20px; background-color: var(--ecco-verde-oscuro); border-top: 1px solid var(--ecco-border); text-align: center; color: var(--ecco-celeste);">
         <div style="max-width: 900px; margin: 0 auto; font-size: 0.85rem; line-height: 1.6;">
-            <p style="margin-bottom: 8px;"><strong>Plataforma WEB de Aprendizaje - IA Generativa e IA Agéntica</strong></p>
-            <p style="color: #C2D0B6; margin-bottom: 12px;">Universidad de Londres | Licenciatura en Tecnologías de la Información</p>
             <p style="font-size: 0.78rem; color: #8FA87B;">&copy; 2026 Todos los derechos reservados. Uso académico e institucional.</p>
         </div>
     </footer>
