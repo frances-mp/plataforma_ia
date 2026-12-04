@@ -1,6 +1,10 @@
 <%@ page import="java.sql.*" %>
 <%@ page contentType="text/html;charset=UTF-8" pageEncoding="UTF-8" language="java" %>
 <%
+    // Detectamos si hay un Administrador con sesión activa (sin bloquear el acceso público)
+    String rolActual = (String) session.getAttribute("rolUsuario");
+    boolean esAdmin = (session.getAttribute("adminLogueado") != null && "Administrador".equalsIgnoreCase(rolActual));
+
     String url = "jdbc:mysql://localhost:3306/plataforma_ia?useUnicode=true&characterEncoding=UTF-8&useSSL=false";
     Connection conn = null;
     Statement st = null;
@@ -103,7 +107,7 @@
             font-size: 22px;
             font-weight: bold;
             cursor: pointer;
-            display: none; /* Se muestra con JS al hacer scroll */
+            display: none;
             align-items: center;
             justify-content: center;
             box-shadow: 0 6px 16px rgba(0, 0, 0, 0.6);
@@ -131,7 +135,11 @@
                 <img src="img/logo.png" alt="Logo" class="header-logo">
                 <h1>Plataforma WEB de Aprendizaje, Tips y Normatividades para la IA Generativa y Agéntica</h1>
             </div>
-            <a href="index.jsp">← Volver al Inicio</a>
+            <% if (session.getAttribute("adminLogueado") != null) { %>
+                <a href="logout.jsp">Cerrar Sesión →</a>
+            <% } else { %>
+                <a href="index.jsp">← Volver al Inicio</a>
+            <% } %>
         </nav>
     </header>
 
@@ -163,12 +171,25 @@
                         st = conn.createStatement();
                         rs = st.executeQuery("SELECT * FROM consejos");
                         while(rs.next()) {
+                            int idConsejo = rs.getInt("id_consejo");
                             String titulo = rs.getString("titulo");
                             String contenido = rs.getString("contenido_consejo");
             %>
             <div class="card filtrable" style="margin-bottom: 15px;">
                 <h3><%= (titulo != null) ? titulo : "" %></h3>
                 <p><%= (contenido != null) ? contenido : "" %></p>
+
+                <!-- SOLO ADMINISTRADOR: Botones Editar y Eliminar -->
+                <% if (esAdmin) { %>
+                    <div class="clearfix" style="display: flex; gap: 8px; margin-top: 10px; justify-content: flex-end;">
+                        <a href="editarConsejo.jsp?id=<%= idConsejo %>" style="background: var(--ecco-azul-cielo); color: var(--ecco-negro); padding: 6px 14px; border-radius: 4px; text-decoration: none; font-weight: bold; font-size: 0.8rem;">
+                            <i class="fa-solid fa-pen"></i> EDITAR
+                        </a>
+                        <a href="eliminarConsejo.jsp?id=<%= idConsejo %>" style="background: #c83232; color: #fff; padding: 6px 14px; border-radius: 4px; text-decoration: none; font-weight: bold; font-size: 0.8rem;" onclick="return confirm('¿Estás seguro de eliminar este consejo?');">
+                            <i class="fa-solid fa-trash"></i> ELIMINAR
+                        </a>
+                    </div>
+                <% } %>
             </div>
             <% 
                         }
@@ -189,7 +210,12 @@
             <h4>Navegación</h4>
             <ul>
                 <li><a href="index.jsp"><i class="fa-solid fa-house"></i> Inicio</a></li>
-                <li><a href="admin_panel.jsp"><i class="fa-solid fa-gauge"></i> Panel Admin</a></li>
+                <% if (esAdmin) { %>
+                    <li style="margin-top: 10px; border-top: 1px solid var(--ecco-border); padding-top: 10px;">
+                        <a href="nuevoConsejo.jsp" style="color: var(--ecco-azul-cielo); font-weight: bold;"><i class="fa-solid fa-plus"></i> Nuevo Consejo</a>
+                    </li>
+                    <li><a href="admin_panel.jsp"><i class="fa-solid fa-gauge"></i> Panel Admin</a></li>
+                <% } %>
             </ul>
         </aside>
 
@@ -198,11 +224,9 @@
     <!-- Botón flotante azul clásico para subir -->
     <button id="btnSubir" class="btn-subir" title="Ir arriba">↑</button>
 
-    <!-- Pie de Página Institucional (Footer) con espacio superior -->
+    <!-- Footer-->
     <footer style="margin-top: 80px; padding: 25px 20px; background-color: var(--ecco-verde-oscuro); border-top: 1px solid var(--ecco-border); text-align: center; color: var(--ecco-celeste);">
         <div style="max-width: 900px; margin: 0 auto; font-size: 0.85rem; line-height: 1.6;">
-            <p style="margin-bottom: 8px;"><strong>Plataforma WEB de Aprendizaje - IA Generativa e IA Agéntica</strong></p>
-            <p style="color: #C2D0B6; margin-bottom: 12px;">Universidad de Londres | Licenciatura en Tecnologías de la Información</p>
             <p style="font-size: 0.78rem; color: #8FA87B;">&copy; 2026 Todos los derechos reservados. Uso académico e institucional.</p>
         </div>
     </footer>
