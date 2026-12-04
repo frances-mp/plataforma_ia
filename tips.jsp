@@ -1,17 +1,14 @@
 <%@ page import="java.sql.*" %>
-<%@ page contentType="text/html;charset=UTF-8" language="java" %>
+<%@ page contentType="text/html;charset=UTF-8" pageEncoding="UTF-8" language="java" %>
 <%
-    String url = "jdbc:mysql://localhost:3306/plataforma_ia?useUnicode=true&characterEncoding=UTF-8";
+    String url = "jdbc:mysql://localhost:3306/plataforma_ia?useUnicode=true&characterEncoding=UTF-8&useSSL=false";
     Connection conn = null;
     Statement st = null;
     ResultSet rs = null;
-    
     try {
         Class.forName("com.mysql.jdbc.Driver");
         conn = DriverManager.getConnection(url, "root", "");
-    } catch (Exception e) {
-        // Manejo de conexión
-    }
+    } catch (Exception e) {}
 %>
 <!DOCTYPE html>
 <html lang="es">
@@ -19,41 +16,82 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Módulo de Tips y Prompts</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
     <style>
-        :root { --ecco-negro: #0B0F12; --ecco-verde-oscuro: #2C3A1E; --ecco-verde-oliva: #7A8B3A; --ecco-azul-cielo: #6CA6CD; --ecco-celeste: #D2E8F3; --ecco-border: #3F4F35; }
-        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', system-ui, sans-serif; }
-        body { background-color: var(--ecco-negro); color: var(--ecco-celeste); padding: 40px; }
-        .container { max-width: 900px; width: 100%; margin: 0 auto; background: var(--ecco-verde-oscuro); padding: 35px; border-radius: 12px; border: 1px solid var(--ecco-border); box-shadow: 0 10px 30px rgba(0,0,0,0.5); }
-        .header-bar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 25px; border-bottom: 1px solid var(--ecco-border); padding-bottom: 15px; }
-        h2 { color: var(--ecco-celeste); font-size: 1.2rem; }
-        .btn-regresar { padding: 8px 14px; background: var(--ecco-negro); color: var(--ecco-celeste); border: 1px solid var(--ecco-border); text-decoration: none; border-radius: 6px; font-size: 0.85rem; font-weight: bold; }
-        .btn-regresar:hover { background: var(--ecco-verde-oliva); color: #fff; }
-        .card { background: var(--ecco-negro); padding: 20px; border-radius: 8px; margin-bottom: 20px; border: 1px solid var(--ecco-border); border-left: 4px solid var(--ecco-verde-oliva); }
-        .card h3 { color: var(--ecco-celeste); font-size: 1.05rem; margin-bottom: 8px; }
-        .card p { color: #C2D0B6; font-size: 0.88rem; line-height: 1.5; margin-bottom: 10px; }
-        .code-snippet { background: #151C22; color: var(--eico-azul-cielo, #6CA6CD); padding: 10px 14px; border-radius: 6px; font-family: monospace; font-size: 0.85rem; margin-bottom: 12px; border: 1px solid var(--ecco-border); overflow-x: auto; white-space: pre-wrap; }
-        .btn-copiar { display: inline-block; padding: 6px 14px; background: var(--ecco-azul-cielo); color: var(--ecco-negro); font-weight: bold; text-decoration: none; border-radius: 5px; font-size: 0.8rem; border: none; cursor: pointer; float: right; }
-        .btn-copiar:hover { background: #85B8DE; }
-        .clearfix::after { content: ""; clear: both; display: table; }
-    </style>
-    <script>
-        function copiarPromptSeguro(button) {
-            // Lee el texto directamente desde el atributo data-prompt de forma limpia
-            var texto = button.getAttribute("data-prompt");
-            
-            navigator.clipboard.writeText(texto).then(function() {
-                alert("¡Prompt copiado al portapapeles con éxito!");
-            }).catch(function(err) {
-                alert("Error al copiar el prompt: " + err);
-            });
+        /* Estilos específicos integrados para el Header unificado */
+        header {
+            background-color: var(--ecco-verde-oscuro);
+            border-bottom: 1px solid var(--ecco-border);
+            padding: 12px 25px;
         }
-    </script>
+
+        nav {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            max-width: 1250px;
+            margin: 0 auto;
+        }
+
+        .header-brand {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .header-logo {
+            width: 38px;
+            height: auto;
+            border-radius: 6px;
+            mix-blend-mode: lighten;
+            filter: drop-shadow(0 0 8px rgba(108, 166, 205, 0.4));
+        }
+
+        nav h1 {
+            color: var(--ecco-celeste);
+            font-size: 0.92rem;
+            font-weight: 600;
+            line-height: 1.2;
+        }
+
+        nav a {
+            color: var(--ecco-celeste);
+            text-decoration: none;
+            font-size: 0.85rem;
+            font-weight: bold;
+            white-space: nowrap;
+            margin-left: 20px;
+        }
+        nav a:hover {
+            color: var(--ecco-azul-cielo);
+        }
+    </style>
 </head>
-<body>
+<body class="page-interna">
+
+    <!-- Fondo unificado (Parallax y Retícula) -->
+    <div class="parallax-bg"></div>
+    <div class="parallax-grid"></div>
+
+    <!-- Header unificado con Logotipo y Título Completo -->
+    <header>
+        <nav>
+            <div class="header-brand">
+                <img src="img/logo.png" alt="Logo" class="header-logo">
+                <h1>Plataforma WEB de Aprendizaje, Tips y Normatividades para la IA Generativa y Agéntica</h1>
+            </div>
+            <a href="index.jsp">← Volver al Inicio</a>
+        </nav>
+    </header>
+
     <div class="container">
         <div class="header-bar">
-            <h2>⚡ Módulo de Tips y Prompts (Copiables con 1 Clic)</h2>
-            <a href="index.jsp" class="btn-regresar">← Volver al Inicio</a>
+            <h2><i class="fa-solid fa-bolt"></i> Módulo de Tips y Prompts (1 Clic)</h2>
+        </div>
+
+        <div class="search-filter-bar">
+            <input type="text" id="buscadorModulo" class="search-input" placeholder="Buscar prompt por tema, rol o palabra clave...">
         </div>
 
         <%
@@ -65,16 +103,13 @@
                         String titulo = rs.getString("titulo");
                         String descripcion = rs.getString("descripcion_tip");
                         String prompt = rs.getString("ejemplo_prompt");
-                        
-                        // Protegemos las comillas dobles para que no rompan el atributo HTML
                         String promptHtml = (prompt != null) ? prompt.replace("\"", "&quot;") : "";
         %>
-        <div class="card">
+        <div class="card filtrable">
             <h3><%= (titulo != null) ? titulo : "" %></h3>
             <p><%= (descripcion != null) ? descripcion : "" %></p>
             <div class="code-snippet"><%= (prompt != null) ? prompt : "" %></div>
             <div class="clearfix">
-                <!-- Se pasa el texto mediante el atributo data-prompt -->
                 <button class="btn-copiar" data-prompt="<%= promptHtml %>" onclick="copiarPromptSeguro(this)">COPIAR PROMPT</button>
             </div>
         </div>
@@ -89,28 +124,21 @@
                 try { if (conn != null) conn.close(); } catch (Exception e) {}
             }
         %>
+        <div id="sinResultados" class="no-results">No se encontraron prompts que coincidan con tu búsqueda.</div>
     </div>
 
-    <!-- Botón Flotante para Subir -->
-    <button id="btnSubir" title="Ir arriba" style="position: fixed; bottom: 25px; right: 25px; width: 45px; height: 45px; background-color: var(--ecco-azul-cielo); color: var(--ecco-negro); border: 1px solid var(--ecco-border); border-radius: 50%; font-size: 20px; font-weight: bold; cursor: pointer; display: none; align-items: center; justify-content: center; box-shadow: 0 4px 12px rgba(0,0,0,0.5); z-index: 9999;">↑</button>
+    <!-- Botón flotante para subir -->
+    <button id="btnSubir" class="btn-subir" title="Ir arriba">↑</button>
 
-    <script>
-        var btnSubir = document.getElementById("btnSubir");
+    <!-- Pie de Página Institucional (Footer) con espacio superior -->
+    <footer style="margin-top: 80px; padding: 25px 20px; background-color: var(--ecco-verde-oscuro); border-top: 1px solid var(--ecco-border); text-align: center; color: var(--ecco-celeste);">
+        <div style="max-width: 900px; margin: 0 auto; font-size: 0.85rem; line-height: 1.6;">
+            <p style="margin-bottom: 8px;"><strong>Plataforma WEB de Aprendizaje - IA Generativa e IA Agéntica</strong></p>
+            <p style="color: #C2D0B6; margin-bottom: 12px;">Universidad de Londres | Licenciatura en Tecnologías de la Información</p>
+            <p style="font-size: 0.78rem; color: #8FA87B;">&copy; 2026 Todos los derechos reservados. Uso académico e institucional.</p>
+        </div>
+    </footer>
 
-        window.addEventListener("scroll", function() {
-            if (document.body.scrollTop > 200 || document.documentElement.scrollTop > 200) {
-                btnSubir.style.display = "flex";
-            } else {
-                btnSubir.style.display = "none";
-            }
-        });
-
-        btnSubir.addEventListener("click", function() {
-            window.scrollTo({
-                top: 0,
-                behavior: 'smooth'
-            });
-        });
-    </script>
+    <script src="js/main.js"></script>
 </body>
 </html>

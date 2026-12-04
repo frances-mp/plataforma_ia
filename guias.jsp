@@ -1,17 +1,14 @@
 <%@ page import="java.sql.*" %>
-<%@ page contentType="text/html;charset=UTF-8" language="java" %>
+<%@ page contentType="text/html;charset=UTF-8" pageEncoding="UTF-8" language="java" %>
 <%
-    String url = "jdbc:mysql://localhost:3306/plataforma_ia?useUnicode=true&characterEncoding=UTF-8";
+    String url = "jdbc:mysql://localhost:3306/plataforma_ia?useUnicode=true&characterEncoding=UTF-8&useSSL=false";
     Connection conn = null;
     Statement st = null;
     ResultSet rs = null;
-    
     try {
         Class.forName("com.mysql.jdbc.Driver");
         conn = DriverManager.getConnection(url, "root", "");
-    } catch (Exception e) {
-        // Manejo de conexión
-    }
+    } catch (Exception e) {}
 %>
 <!DOCTYPE html>
 <html lang="es">
@@ -19,144 +16,87 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Módulo de Aprendizaje - Guías</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
     <style>
-        :root { 
-            --ecco-negro: #0B0F12; 
-            --ecco-verde-oscuro: #2C3A1E; 
-            --ecco-verde-oliva: #7A8B3A; 
-            --ecco-azul-cielo: #6CA6CD; 
-            --ecco-celeste: #D2E8F3; 
-            --ecco-border: #3F4F35; 
+        /* Estilos específicos integrados para el Header unificado */
+        header {
+            background-color: var(--ecco-verde-oscuro);
+            border-bottom: 1px solid var(--ecco-border);
+            padding: 12px 25px;
         }
 
-        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', system-ui, sans-serif; }
-        
-        body { 
-            background-color: var(--ecco-negro); 
-            color: var(--ecco-celeste); 
-            padding: 40px; 
-        }
-
-        .container { 
-            max-width: 900px; 
-            width: 100%; 
-            margin: 0 auto; 
-            background: var(--ecco-verde-oscuro); 
-            padding: 35px; 
-            border-radius: 12px; 
-            border: 1px solid var(--ecco-border); 
-            box-shadow: 0 10px 30px rgba(0,0,0,0.5); 
-        }
-
-        .header-bar { 
-            display: flex; 
-            justify-content: space-between; 
-            align-items: center; 
-            margin-bottom: 25px; 
-            border-bottom: 1px solid var(--ecco-border); 
-            padding-bottom: 15px; 
-        }
-
-        h2 { color: var(--ecco-celeste); font-size: 1.2rem; }
-
-        .btn-regresar { 
-            padding: 8px 14px; 
-            background: var(--ecco-negro); 
-            color: var(--ecco-celeste); 
-            border: 1px solid var(--ecco-border); 
-            text-decoration: none; 
-            border-radius: 6px; 
-            font-size: 0.85rem; 
-            font-weight: bold; 
-        }
-        .btn-regresar:hover { background: var(--ecco-verde-oliva); color: #fff; }
-
-        .card { 
-            background: var(--ecco-negro); 
-            padding: 20px; 
-            border-radius: 8px; 
-            margin-bottom: 20px; 
-            border: 1px solid var(--ecco-border); 
-            border-left: 4px solid var(--ecco-verde-oliva); 
-        }
-        
-        .card h3 { color: var(--ecco-celeste); font-size: 1.05rem; margin-bottom: 8px; }
-        .card p { color: #C2D0B6; font-size: 0.88rem; line-height: 1.5; margin-bottom: 12px; }
-
-        .badge { display: inline-block; padding: 3px 8px; border-radius: 4px; font-size: 0.7rem; font-weight: bold; text-transform: uppercase; margin-bottom: 8px; }
-        .badge-basico { background: rgba(108, 166, 205, 0.2); color: var(--ecco-azul-cielo); border: 1px solid var(--ecco-azul-cielo); }
-        .badge-intermedio { background: rgba(122, 139, 58, 0.3); color: #C2D0B6; border: 1px solid var(--ecco-verde-oliva); }
-
-        .btn-leer { 
-            display: inline-block; 
-            padding: 6px 14px; 
-            background: var(--ecco-azul-cielo); 
-            color: var(--ecco-negro); 
-            font-weight: bold; 
-            text-decoration: none; 
-            border-radius: 5px; 
-            font-size: 0.8rem; 
-            float: right; 
-        }
-        .btn-leer:hover { background: #85B8DE; }
-        .clearfix::after { content: ""; clear: both; display: table; }
-
-        /* --- ESTILOS DE LA VENTANA MODAL EN CSS --- */
-        .modalDialog {
-            position: fixed;
-            top: 0; right: 0; bottom: 0; left: 0;
-            background: rgba(11, 15, 18, 0.85);
-            z-index: 99999;
-            display: none;
-            justify-content: center;
-            align-items: center;
-            backdrop-filter: blur(5px);
-        }
-        .modalDialog:target {
+        nav {
             display: flex;
+            justify-content: space-between;
+            align-items: center;
+            max-width: 1250px;
+            margin: 0 auto;
         }
-        .modalBox {
-            background: var(--ecco-verde-oscuro);
-            color: var(--ecco-celeste);
-            width: 90%;
-            max-width: 700px;
-            max-height: 85vh;
-            overflow-y: auto;
-            padding: 35px;
-            border-radius: 14px;
-            border: 1px solid var(--ecco-border);
-            position: relative;
-            box-shadow: 0 25px 50px rgba(0,0,0,0.8);
-            animation: modalScale 0.3s ease;
+
+        .header-brand {
+            display: flex;
+            align-items: center;
+            gap: 12px;
         }
-        @keyframes modalScale {
-            from { transform: scale(0.9); opacity: 0; }
-            to { transform: scale(1); opacity: 1; }
-        }
-        .modalClose {
-            position: absolute;
-            top: 15px; right: 20px;
-            background: var(--ecco-negro);
-            color: var(--ecco-celeste);
-            border: 1px solid var(--ecco-border);
-            padding: 6px 12px;
+
+        .header-logo {
+            width: 38px;
+            height: auto;
             border-radius: 6px;
-            text-decoration: none;
-            font-weight: bold;
-            font-size: 0.85rem;
-            transition: 0.2s;
+            mix-blend-mode: lighten;
+            filter: drop-shadow(0 0 8px rgba(108, 166, 205, 0.4));
         }
-        .modalClose:hover {
-            background: var(--ecco-azul-cielo);
-            color: var(--ecco-negro);
+
+        nav h1 {
+            color: var(--ecco-celeste);
+            font-size: 0.92rem;
+            font-weight: 600;
+            line-height: 1.2;
+        }
+
+        nav a {
+            color: var(--ecco-celeste);
+            text-decoration: none;
+            font-size: 0.85rem;
+            font-weight: bold;
+            white-space: nowrap;
+            margin-left: 20px;
+        }
+        nav a:hover {
+            color: var(--ecco-azul-cielo);
         }
     </style>
 </head>
-<body>
+<body class="page-interna">
+
+    <!-- Fondo unificado (Parallax y Retícula) -->
+    <div class="parallax-bg"></div>
+    <div class="parallax-grid"></div>
+
+    <!-- Header unificado con Logotipo y Título Completo -->
+    <header>
+        <nav>
+            <div class="header-brand">
+                <img src="img/logo.png" alt="Logo" class="header-logo">
+                <h1>Plataforma WEB de Aprendizaje, Tips y Normatividades para la IA Generativa y Agéntica</h1>
+            </div>
+            <a href="index.jsp">← Volver al Inicio</a>
+        </nav>
+    </header>
+
     <div class="container">
         <div class="header-bar">
-            <h2>📚 Módulo de Aprendizaje: Guías (Básico e Intermedio)</h2>
-            <a href="index.jsp" class="btn-regresar">← Volver al Inicio</a>
+            <h2><i class="fa-solid fa-book-open"></i> Módulo de Aprendizaje: Guías</h2>
+        </div>
+
+        <div class="search-filter-bar">
+            <input type="text" id="buscadorModulo" class="search-input" placeholder="Buscar guía por título o palabra clave...">
+            <select id="filtroModulo" class="filter-select">
+                <option value="todos">Todos los niveles</option>
+                <option value="basico">Nivel: Básico</option>
+                <option value="intermedio">Nivel: Intermedio</option>
+            </select>
         </div>
 
         <%
@@ -169,37 +109,28 @@
                         String nivel = rs.getString("nivel");
                         String titulo = rs.getString("titulo");
                         String leccionBreve = rs.getString("leccion");
-                        
-                        // Capturamos el contenido completo guardado en phpMyAdmin
                         String contenidoCompleto = rs.getString("contenido_completo");
                         if (contenidoCompleto == null || contenidoCompleto.trim().isEmpty()) {
                             contenidoCompleto = "Contenido detallado próximamente.";
                         }
-                        
-                        String claseBadge = (nivel != null && nivel.equalsIgnoreCase("basico")) ? "badge-basico" : "badge-intermedio";
+                        String claseBadge = (nivel != null && nivel.equalsIgnoreCase("basico")) ? "badge" : "badge badge-intermedio";
                         String textoNivel = (nivel != null) ? nivel.toUpperCase() : "GENERAL";
         %>
-        <div class="card">
-            <span class="badge <%= claseBadge %>">Nivel: <%= textoNivel %></span>
+        <div class="card filtrable" data-categoria="<%= nivel != null ? nivel.toLowerCase() : "" %>">
+            <span class="<%= claseBadge %>">Nivel: <%= textoNivel %></span>
             <h3><%= (titulo != null) ? titulo : "" %></h3>
             <p><%= (leccionBreve != null) ? leccionBreve : "" %></p>
             <div class="clearfix">
-                <!-- El botón apunta dinámicamente al ID del modal de esta guía -->
                 <a href="#modal_<%= idGuia %>" class="btn-leer">LEER LECCIÓN</a>
             </div>
         </div>
 
-        <!-- VENTANA MODAL DINÁMICA E INDIVIDUAL PARA CADA GUÍA -->
         <div id="modal_<%= idGuia %>" class="modalDialog">
             <div class="modalBox">
-                <a href="#close" title="Cerrar" class="modalClose">X</a>
                 <h3 style="color: var(--ecco-celeste); font-size: 1.2rem; margin-bottom: 15px;"><%= titulo %></h3>
-                <!-- Se imprime el contenido completo respetando los saltos de línea -->
-                <p style="color: #C2D0B6; font-size: 0.92rem; line-height: 1.6; margin-bottom: 20px; white-space: pre-line;">
-                    <%= contenidoCompleto %>
-                </p>
+                <p style="color: #C2D0B6; font-size: 0.92rem; line-height: 1.6; margin-bottom: 20px; white-space: pre-line;"><%= contenidoCompleto %></p>
                 <div style="text-align: right; border-top: 1px solid var(--ecco-border); padding-top: 15px;">
-                    <a href="#close" style="display: inline-block; padding: 8px 18px; background: var(--ecco-azul-cielo); color: var(--ecco-negro); text-decoration: none; border-radius: 6px; font-weight: bold; font-size: 0.85rem;">Cerrar Lección</a>
+                    <a href="#close" class="btn">Cerrar Lección</a>
                 </div>
             </div>
         </div>
@@ -214,28 +145,21 @@
                 try { if (conn != null) conn.close(); } catch (Exception e) {}
             }
         %>
+        <div id="sinResultados" class="no-results">No se encontraron guías que coincidan con tu búsqueda.</div>
     </div>
 
-    <!-- Botón Flotante para Subir -->
-    <button id="btnSubir" title="Ir arriba" style="position: fixed; bottom: 25px; right: 25px; width: 45px; height: 45px; background-color: var(--ecco-azul-cielo); color: var(--ecco-negro); border: 1px solid var(--ecco-border); border-radius: 50%; font-size: 20px; font-weight: bold; cursor: pointer; display: none; align-items: center; justify-content: center; box-shadow: 0 4px 12px rgba(0,0,0,0.5); z-index: 9999;">↑</button>
-    
-    <script>
-        var btnSubir = document.getElementById("btnSubir");
+    <!-- Botón flotante para subir -->
+    <button id="btnSubir" class="btn-subir" title="Ir arriba">↑</button>
 
-        window.addEventListener("scroll", function() {
-            if (document.body.scrollTop > 200 || document.documentElement.scrollTop > 200) {
-                btnSubir.style.display = "flex";
-            } else {
-                btnSubir.style.display = "none";
-            }
-        });
+    <!-- Pie de Página Institucional (Footer) con espacio superior -->
+    <footer style="margin-top: 80px; padding: 25px 20px; background-color: var(--ecco-verde-oscuro); border-top: 1px solid var(--ecco-border); text-align: center; color: var(--ecco-celeste);">
+        <div style="max-width: 900px; margin: 0 auto; font-size: 0.85rem; line-height: 1.6;">
+            <p style="margin-bottom: 8px;"><strong>Plataforma WEB de Aprendizaje - IA Generativa e IA Agéntica</strong></p>
+            <p style="color: #C2D0B6; margin-bottom: 12px;">Universidad de Londres | Licenciatura en Tecnologías de la Información</p>
+            <p style="font-size: 0.78rem; color: #8FA87B;">&copy; 2026 Todos los derechos reservados. Uso académico e institucional.</p>
+        </div>
+    </footer>
 
-        btnSubir.addEventListener("click", function() {
-            window.scrollTo({
-                top: 0,
-                behavior: 'smooth'
-            });
-        });
-    </script>
+    <script src="js/main.js"></script>
 </body>
 </html>
