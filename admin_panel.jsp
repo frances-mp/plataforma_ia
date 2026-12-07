@@ -1,8 +1,16 @@
 <%@ page import="java.sql.*" %>
 <%@ page contentType="text/html;charset=UTF-8" pageEncoding="UTF-8" language="java" %>
 <%
+    /* 1. Validar si el usuario ha iniciado sesión */
     if (session.getAttribute("adminLogueado") == null) {
         response.sendRedirect("login.jsp");
+        return;
+    }
+
+    /* 2. Validar de forma estricta el rol de Administrador (Punto 13) */
+    String rol = (String) session.getAttribute("rolUsuario");
+    if (rol == null || !"Administrador".equalsIgnoreCase(rol)) {
+        response.sendRedirect("login.jsp?error=no_autorizado");
         return;
     }
 
@@ -91,6 +99,41 @@
             font-weight: bold;
         }
 
+        .docs-sidebar, .docs-toc {
+            background: rgba(44, 58, 30, 0.85);
+            padding: 20px;
+            border-radius: 12px;
+            border: 1px solid var(--ecco-border);
+            height: fit-content;
+        }
+
+        .docs-toc h4 {
+            color: var(--ecco-celeste);
+            margin-bottom: 15px;
+            font-size: 1rem;
+        }
+
+        .docs-toc ul {
+            list-style: none;
+        }
+
+        .docs-toc li {
+            margin-bottom: 10px;
+        }
+
+        .docs-toc a {
+            color: #C2D0B6;
+            text-decoration: none;
+            font-size: 0.88rem;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .docs-toc a:hover {
+            color: var(--ecco-azul-cielo);
+        }
+
         .btn-subir {
             position: fixed;
             bottom: 25px;
@@ -121,9 +164,6 @@
 </head>
 <body class="page-interna">
 
-    <div class="parallax-bg"></div>
-    <div class="parallax-grid"></div>
-
     <header>
         <nav>
             <div class="header-brand">
@@ -136,16 +176,16 @@
 
     <div class="docs-layout">
         
-        <!-- COLUMNA 1 -->
+        <!-- Columna 1: Sidebar de navegación -->
         <aside class="docs-sidebar">
-            <h3>Gestión de Módulos</h3>
+            <h3 style="color: var(--ecco-celeste); font-size: 1rem; margin-bottom: 15px;">Gestión de Módulos</h3>
             <a href="admin_panel.jsp" class="sidebar-link active"><i class="fa-solid fa-gauge"></i> Panel Admin (Guías)</a>
             <a href="tips.jsp" class="sidebar-link"><i class="fa-solid fa-lightbulb"></i> Tips y Prompts</a>
             <a href="consejos.jsp" class="sidebar-link"><i class="fa-solid fa-star"></i> Consejos</a>
             <a href="normatividad.jsp" class="sidebar-link"><i class="fa-solid fa-scale-balanced"></i> Normativas</a>
         </aside>
 
-        <!-- COLUMNA 2 -->
+        <!-- Columna 2: Contenido Principal -->
         <main class="docs-main-content" style="background: rgba(44, 58, 30, 0.85); padding: 30px; border-radius: 12px; border: 1px solid var(--ecco-border);">
             <div class="header-bar" style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
                 <h2 style="color: var(--ecco-celeste); font-size: 1.3rem;"><i class="fa-solid fa-screwdriver-wrench"></i> Panel Admin: Guías y Registros</h2>
@@ -157,7 +197,7 @@
             </div>
 
             <div class="search-filter-bar" style="margin-bottom: 20px;">
-                <input type="text" id="buscadorModulo" class="search-input" placeholder="Buscar registro por título...">
+                <input type="text" id="buscadorModulo" class="search-input" placeholder="Buscar registro por título..." style="width:100%; padding:10px; background:var(--ecco-negro); border:1px solid var(--ecco-border); color:var(--ecco-celeste); border-radius:6px;">
             </div>
 
             <%
@@ -173,13 +213,25 @@
                             String claseBadge = (nivel != null && nivel.equalsIgnoreCase("basico")) ? "badge" : "badge badge-intermedio";
                             String textoNivel = (nivel != null) ? nivel.toUpperCase() : "GENERAL";
             %>
-            <div class="card filtrable" data-categoria="<%= nivel != null ? nivel.toLowerCase() : "" %>" style="margin-bottom: 15px;">
-                <span class="<%= claseBadge %>">Nivel: <%= textoNivel %></span>
-                <h3><%= (titulo != null) ? titulo : "" %></h3>
-                <p><%= (leccionBreve != null) ? leccionBreve : "" %></p>
-                <div class="clearfix" style="margin-top: 15px; display: flex; gap: 10px;">
-                    <a href="editarGuia.jsp?id=<%= idGuia %>" class="btn-leer" style="background: var(--ecco-azul-cielo); color: var(--ecco-negro); padding: 6px 15px; border-radius: 4px; text-decoration: none; font-weight: bold; font-size: 0.85rem;">EDITAR</a>
-                    <a href="eliminarGuia.jsp?id=<%= idGuia %>" class="btn-leer" style="background: #c83232; color: #fff; padding: 6px 15px; border-radius: 4px; text-decoration: none; font-weight: bold; font-size: 0.85rem;">ELIMINAR</a>
+            <div class="card filtrable" data-categoria="<%= nivel != null ? nivel.toLowerCase() : "" %>" style="margin-bottom: 15px; background: rgba(11,15,18,0.5); padding: 15px; border-radius: 8px; border: 1px solid var(--ecco-border);">
+                <span class="<%= claseBadge %>"><%= textoNivel %></span>
+                <h3 style="color: var(--ecco-celeste); margin: 8px 0;"><%= (titulo != null) ? titulo : "" %></h3>
+                <p style="color: #C2D0B6; font-size: 0.9rem;"><%= (leccionBreve != null) ? leccionBreve : "" %></p>
+                
+                <div class="clearfix" style="margin-top: 15px; display: flex; gap: 10px; align-items: center;">
+                    <!-- Botón Editar -->
+                    <a href="editar.jsp?modulo=guia&id=<%= idGuia %>" class="btn-leer" style="background: var(--ecco-azul-cielo); color: var(--ecco-negro); padding: 6px 15px; border-radius: 4px; text-decoration: none; font-weight: bold; font-size: 0.85rem;">
+                        <i class="fa-solid fa-pen-to-square"></i> EDITAR
+                    </a>
+
+                    <!-- Formulario Eliminar -->
+                    <form action="eliminar.jsp" method="POST" style="display:inline; margin:0;" onsubmit="return confirm('¿Estás seguro de que deseas eliminar esta guía?');">
+                        <input type="hidden" name="modulo" value="guia">
+                        <input type="hidden" name="id" value="<%= idGuia %>">
+                        <button type="submit" style="background: #c83232; color: #fff; border: none; padding: 6px 15px; border-radius: 4px; font-weight: bold; font-size: 0.85rem; cursor: pointer;">
+                            <i class="fa-solid fa-trash"></i> ELIMINAR
+                        </button>
+                    </form>
                 </div>
             </div>
             <% 
@@ -193,10 +245,10 @@
                     try { if (conn != null) conn.close(); } catch (Exception e) {}
                 }
             %>
-            <div id="sinResultados" class="no-results">No se encontraron registros que coincidan con tu búsqueda.</div>
+            <div id="sinResultados" class="no-results" style="display:none; text-align:center; padding:15px; color:#C2D0B6;">No se encontraron registros que coincidan con tu búsqueda.</div>
         </main>
 
-        <!-- COLUMNA 3 -->
+        <!-- Columna 3: Tabla de contenidos / Acciones -->
         <aside class="docs-toc">
             <h4>Acciones</h4>
             <ul>
@@ -211,9 +263,11 @@
     <button id="btnSubir" class="btn-subir" title="Ir arriba">↑</button>
 
     <footer style="margin-top: 80px; padding: 25px 20px; background-color: var(--ecco-verde-oscuro); border-top: 1px solid var(--ecco-border); text-align: center; color: var(--ecco-celeste);">
-        <div style="max-width: 900px; margin: 0 auto; font-size: 0.85rem; line-height: 1.6;">
-            <p style="font-size: 0.78rem; color: #8FA87B;">&copy; 2026 Todos los derechos reservados. Uso académico e institucional.</p>
-        </div>
+    <div style="max-width: 900px; margin: 0 auto; font-size: 0.85rem; line-height: 1.6;">
+        <p style="font-size: 0.78rem; color: #8FA87B;">&copy; 2026 Todos los derechos reservados. Uso académico e institucional. 
+           | <a href="faq_privacidad.jsp" style="color: var(--ecco-azul-cielo); text-decoration: underline;">Política de Privacidad y FAQ</a>
+        </p>
+    </div>
     </footer>
 
     <script src="js/main.js"></script>
