@@ -21,7 +21,21 @@ document.addEventListener("DOMContentLoaded", () => {
         });
     }
 
-    // 2. BOTÓN FLOTANTE PARA SUBIR (guias, tips, consejos, normatividades)
+    // 2. EFECTO MOVIMIENTO MOUSE PARA CAPAS PARALLAX GLOBALES (Si existen)
+    document.addEventListener("mousemove", (e) => {
+        let x = (e.clientX / window.innerWidth) - 0.5;
+        let y = (e.clientY / window.innerHeight) - 0.5;
+
+        const bg1 = document.querySelector(".parallax-bg");
+        const bg2 = document.querySelector(".parallax-grid");
+
+        if (bg1 && bg2) {
+            bg1.style.transform = `translate(${x * 20}px, ${y * 20}px)`;
+            bg2.style.transform = `translate(${x * 40}px, ${y * 40}px)`;
+        }
+    });
+
+    // 3. BOTÓN FLOTANTE PARA SUBIR
     const btnSubir = document.getElementById("btnSubir");
     if (btnSubir) {
         const controlarBotonSubir = () => {
@@ -40,9 +54,47 @@ document.addEventListener("DOMContentLoaded", () => {
             window.scrollTo({ top: 0, behavior: 'smooth' });
         });
     }
+
+    // 4. BUSCADOR Y FILTRO EN TIEMPO REAL (Guías, Tips, Consejos, Normatividades)
+    const buscador = document.getElementById("buscadorModulo");
+    const filtroSelect = document.getElementById("filtroModulo");
+    const tarjetas = document.querySelectorAll(".card.filtrable");
+    const mensajeVacio = document.getElementById("sinResultados");
+
+    if (buscador && tarjetas.length > 0) {
+        const filtrarTarjetas = () => {
+            const texto = buscador.value.toLowerCase().trim();
+            const categoria = filtroSelect ? filtroSelect.value.toLowerCase() : "todos";
+            let visibles = 0;
+
+            tarjetas.forEach(card => {
+                const contenidoCard = card.textContent.toLowerCase();
+                const catCard = (card.getAttribute("data-categoria") || "").toLowerCase();
+
+                const coincideTexto = contenidoCard.includes(texto);
+                const coincideCategoria = (categoria === "todos") || (catCard === categoria);
+
+                if (coincideTexto && coincideCategoria) {
+                    card.style.display = "block";
+                    visibles++;
+                } else {
+                    card.style.display = "none";
+                }
+            });
+
+            if (mensajeVacio) {
+                mensajeVacio.style.display = (visibles === 0) ? "block" : "none";
+            }
+        };
+
+        buscador.addEventListener("input", filtrarTarjetas);
+        if (filtroSelect) {
+            filtroSelect.addEventListener("change", filtrarTarjetas);
+        }
+    }
 });
 
-// 3. COPIAR PROMPTS (Módulo Tips) - Actualizado con Toast elegante (sin alertas de localhost)
+// 5. COPIAR PROMPTS (Módulo Tips)
 function copiarPromptSeguro(button) {
     const texto = button.getAttribute("data-prompt");
     navigator.clipboard.writeText(texto).then(() => {
@@ -86,43 +138,3 @@ function mostrarNotificacion(mensaje) {
         setTimeout(() => toast.remove(), 400);
     }, 2500);
 }
-
-// 4. BUSCADOR Y FILTRO EN TIEMPO REAL (Guías, Tips, Consejos, Normatividades)
-document.addEventListener("DOMContentLoaded", () => {
-    const buscador = document.getElementById("buscadorModulo");
-    const filtroSelect = document.getElementById("filtroModulo");
-    const tarjetas = document.querySelectorAll(".card.filtrable");
-    const mensajeVacio = document.getElementById("sinResultados");
-
-    if (buscador && tarjetas.length > 0) {
-        const filtrarTarjetas = () => {
-            const texto = buscador.value.toLowerCase().trim();
-            const categoria = filtroSelect ? filtroSelect.value.toLowerCase() : "todos";
-            let visibles = 0;
-
-            tarjetas.forEach(card => {
-                const contenidoCard = card.textContent.toLowerCase();
-                const catCard = (card.getAttribute("data-categoria") || "").toLowerCase();
-
-                const coincideTexto = contenidoCard.includes(texto);
-                const coincideCategoria = (categoria === "todos") || (catCard === categoria);
-
-                if (coincideTexto && coincideCategoria) {
-                    card.style.display = "block";
-                    visibles++;
-                } else {
-                    card.style.display = "none";
-                }
-            });
-
-            if (mensajeVacio) {
-                mensajeVacio.style.display = (visibles === 0) ? "block" : "none";
-            }
-        };
-
-        buscador.addEventListener("input", filtrarTarjetas);
-        if (filtroSelect) {
-            filtroSelect.addEventListener("change", filtrarTarjetas);
-        }
-    }
-});
