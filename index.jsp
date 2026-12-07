@@ -10,21 +10,20 @@
 </head>
 <body>
 
-    <div class="parallax-bg"></div>
-    <div class="parallax-grid"></div>
-
+    <!-- Sección 1: Tu fondo1.jpg con parallax -->
     <section class="hero-section">
         <img src="img/logo.png" alt="Logo Universidad" class="home-logo">
         <h1>Plataforma WEB de Aprendizaje, Tips y Normatividades para la IA Generativa y Agéntica</h1>
         <p>Espacio institucional de desarrollo académico enfocado en la ingeniería de prompts, buenas prácticas de desarrollo y el marco normativo actual.</p>
         <a href="#modulos" class="scroll-indicator">
-            <span>Explorar Módulos</span> <i class="fa-solid fa-arrow-down"></i>
+            <span>Módulos</span> <i class="fa-solid fa-arrow-down"></i>
         </a>
     </section>
 
+    <!-- Contenedor de Módulos -->
     <div class="modules-wrapper" id="modulos">
         <div class="container-home">
-            <h2>Módulos del Sistema</h2>
+            <h2>Módulos</h2>
             
             <div class="nav-grid">
                 <a href="guias.jsp" class="nav-btn">
@@ -54,22 +53,30 @@
 
             <div class="session-bar">
                 <div class="session-actions">
-                    <a href="login.jsp" class="btn btn-admin">
-                        <i class="fa-solid fa-lock"></i> Panel de Administración
+                    <a href="login.jsp" class="btn-admin">
+                        <i class="fa-solid fa-lock"></i> Iniciar Sesión
                     </a>
                 </div>
             </div>
         </div>
     </div>
 
-    <!-- ÚNICO AGREGADO: Footer Institucional -->
-    <footer>
-        <div class="footer-content">
-            <p><strong>Plataforma WEB de Aprendizaje - IA Generativa e IA Agéntica</strong></p>
-            <p>Universidad de Londres | Licenciatura en Tecnologías de la Información</p>
-            <p>&copy; 2026 Todos los derechos reservados. Uso académico e institucional.</p>
+    <!-- Sección 2: Tu capa2.png completa con el texto claro -->
+    <section class="parallax-seccion-2">
+        <div class="contenido-seccion" style="position: relative; z-index: 2;">
+            <h2 style="color: var(--ecco-celeste); font-size: 1.5rem; margin-bottom: 8px;">Aprende y aplica la IA con criterio</h2>
+            <p style="color: #C2D0B6; max-width: 650px; margin: 0 auto; font-size: 0.95rem; line-height: 1.4;">
+                Consulta guías prácticas, mejora tus prompts y conoce las reglas básicas para usar estas herramientas en tus proyectos escolares y profesionales.
+            </p>
         </div>
-    </footer>
+    </section>
 
-</body>
+    <!-- Footer -->
+    <footer style="margin-top: 80px; padding: 25px 20px; background-color: var(--ecco-verde-oscuro); border-top: 1px solid var(--ecco-border); text-align: center; color: var(--ecco-celeste);">
+    <div style="max-width: 900px; margin: 0 auto; font-size: 0.85rem; line-height: 1.6;">
+        <p style="font-size: 0.78rem; color: #8FA87B;">&copy; 2026 Todos los derechos reservados. Uso académico e institucional. 
+           | <a href="faq_privacidad.jsp" style="color: var(--ecco-azul-cielo); text-decoration: underline;">Política de Privacidad y FAQ</a>
+        </p>
+    </div>
+</footer>
 </html>
