@@ -1,7 +1,6 @@
 <%@ page import="java.sql.*" %>
 <%@ page contentType="text/html;charset=UTF-8" pageEncoding="UTF-8" language="java" %>
 <%
-    // Detectamos si hay un Administrador con sesión activa (sin bloquear el acceso público)
     String rolActual = (String) session.getAttribute("rolUsuario");
     boolean esAdmin = (session.getAttribute("adminLogueado") != null && "Administrador".equalsIgnoreCase(rolActual));
 
@@ -22,113 +21,9 @@
     <title>Módulo de Tips y Prompts - Plataforma IA</title>
     <link rel="stylesheet" href="css/style.css">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
-    <style>
-        header {
-            background-color: var(--ecco-verde-oscuro);
-            border-bottom: 1px solid var(--ecco-border);
-            padding: 12px 25px;
-        }
-
-        nav {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            max-width: 1250px;
-            margin: 0 auto;
-        }
-
-        .header-brand {
-            display: flex;
-            align-items: center;
-            gap: 12px;
-        }
-
-        .header-logo {
-            width: 38px;
-            height: auto;
-            border-radius: 6px;
-            mix-blend-mode: lighten;
-            filter: drop-shadow(0 0 8px rgba(108, 166, 205, 0.4));
-        }
-
-        nav h1 {
-            color: var(--ecco-celeste);
-            font-size: 0.92rem;
-            font-weight: 600;
-            line-height: 1.2;
-        }
-
-        nav a {
-            color: var(--ecco-celeste);
-            text-decoration: none;
-            font-size: 0.85rem;
-            font-weight: bold;
-            white-space: nowrap;
-            margin-left: 20px;
-        }
-        nav a:hover {
-            color: var(--ecco-azul-cielo);
-        }
-
-        /* Estilo para los enlaces de la barra lateral en el formato de 3 columnas */
-        .sidebar-link {
-            display: block;
-            width: 100%;
-            padding: 10px 15px;
-            background: rgba(11, 15, 18, 0.4);
-            border: 1px solid var(--ecco-border);
-            color: #C2D0B6;
-            border-radius: 6px;
-            text-decoration: none;
-            margin-bottom: 8px;
-            font-size: 0.88rem;
-            box-sizing: border-box;
-            transition: all 0.2s ease;
-        }
-        .sidebar-link:hover, .sidebar-link.active {
-            background: var(--ecco-azul-cielo);
-            color: var(--ecco-verde-oscuro);
-            font-weight: bold;
-        }
-
-        /* =========================================================
-           BOTÓN FLOTANTE AZUL CLÁSICO
-           ========================================================= */
-        .btn-subir {
-            position: fixed;
-            bottom: 25px;
-            right: 25px;
-            width: 48px;
-            height: 48px;
-            background-color: var(--ecco-azul-cielo);
-            color: var(--ecco-negro);
-            border: 1px solid var(--ecco-border);
-            border-radius: 50%;
-            font-size: 22px;
-            font-weight: bold;
-            cursor: pointer;
-            display: none;
-            align-items: center;
-            justify-content: center;
-            box-shadow: 0 6px 16px rgba(0, 0, 0, 0.6);
-            z-index: 9999;
-            transition: all 0.2s ease;
-        }
-
-        .btn-subir:hover {
-            background-color: #85B8DE;
-            transform: translateY(-4px);
-            box-shadow: 0 8px 20px rgba(108, 166, 205, 0.4);
-        }
-    </style>
 </head>
 <body class="page-interna">
 
-    <!-- Fondo unificado (Parallax y Retícula) -->
-    <div class="parallax-bg"></div>
-    <div class="parallax-grid"></div>
-
-    <!-- Header unificado con Logotipo y Título Completo -->
     <header>
         <nav>
             <div class="header-brand">
@@ -143,10 +38,8 @@
         </nav>
     </header>
 
-    <!-- Estructura de 3 Columnas (Diseño Documentación) -->
     <div class="docs-layout">
         
-        <!-- COLUMNA 1: Barra lateral de navegación / Módulos -->
         <aside class="docs-sidebar">
             <h3>Módulos</h3>
             <a href="tips.jsp" class="sidebar-link active"><i class="fa-solid fa-lightbulb"></i> Tips y Prompts</a>
@@ -155,14 +48,13 @@
             <a href="normatividades.jsp" class="sidebar-link"><i class="fa-solid fa-scale-balanced"></i> Normativas</a>
         </aside>
 
-        <!-- COLUMNA 2: Contenido Principal -->
         <main class="docs-main-content" style="background: rgba(44, 58, 30, 0.85); padding: 30px; border-radius: 12px; border: 1px solid var(--ecco-border);">
             <div class="header-bar" style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
                 <h2 style="color: var(--ecco-celeste); font-size: 1.3rem;"><i class="fa-solid fa-bolt"></i> Módulo de Tips y Prompts (1 Clic)</h2>
             </div>
 
             <div class="search-filter-bar" style="margin-bottom: 20px;">
-                <input type="text" id="buscadorModulo" class="search-input" placeholder="Buscar prompt por tema, rol o palabra clave...">
+                <input type="text" id="buscadorModulo" class="search-input" placeholder="Buscar prompt por tema, rol o palabra clave..." style="width:100%; padding:10px; background:var(--ecco-negro); border:1px solid var(--ecco-border); color:var(--ecco-celeste); border-radius:6px;">
             </div>
 
             <%
@@ -177,23 +69,28 @@
                             String prompt = rs.getString("ejemplo_prompt");
                             String promptHtml = (prompt != null) ? prompt.replace("\"", "&quot;") : "";
             %>
-            <div class="card filtrable" style="margin-bottom: 15px;">
-                <h3><%= (titulo != null) ? titulo : "" %></h3>
-                <p><%= (descripcion != null) ? descripcion : "" %></p>
-                <div class="code-snippet"><%= (prompt != null) ? prompt : "" %></div>
+            <div class="card filtrable" style="margin-bottom: 15px; background: rgba(11,15,18,0.5); padding: 15px; border-radius: 8px; border: 1px solid var(--ecco-border);">
+                <h3 style="color: var(--ecco-celeste); margin: 0 0 8px 0;"><%= (titulo != null) ? titulo : "" %></h3>
+                <p style="color: #C2D0B6; font-size: 0.9rem; margin-bottom: 10px;"><%= (descripcion != null) ? descripcion : "" %></p>
+                <div class="code-snippet" style="background: var(--ecco-negro); padding: 10px; border-radius: 6px; border: 1px solid var(--ecco-border); font-family: monospace; font-size: 0.85rem; color: #E0E0E0; margin-bottom: 15px;"><%= (prompt != null) ? prompt : "" %></div>
                 
                 <div class="clearfix" style="display: flex; justify-content: space-between; align-items: center; margin-top: 10px;">
-                    <button class="btn-copiar" data-prompt="<%= promptHtml %>" onclick="copiarPromptSeguro(this)">COPIAR PROMPT</button>
+                    <button class="btn-copiar" data-prompt="<%= promptHtml %>" onclick="copiarPromptSeguro(this)" style="background: var(--ecco-azul-cielo); color: var(--ecco-negro); padding: 6px 15px; border-radius: 4px; font-weight: bold; font-size: 0.85rem; cursor: pointer; border: none;">COPIAR PROMPT</button>
 
-                    <!-- SOLO ADMINISTRADOR: Botones Editar y Eliminar -->
                     <% if (esAdmin) { %>
-                        <div style="display: flex; gap: 8px;">
-                            <a href="editarTip.jsp?id=<%= idTip %>" style="background: var(--ecco-azul-cielo); color: var(--ecco-negro); padding: 6px 14px; border-radius: 4px; text-decoration: none; font-weight: bold; font-size: 0.8rem;">
+                        <div style="display: flex; gap: 10px; align-items: center;">
+                            <!-- Botón Editar conectado al script unificado -->
+                            <a href="editar.jsp?modulo=tip&id=<%= idTip %>" style="background: var(--ecco-azul-cielo); color: var(--ecco-negro); padding: 6px 15px; border-radius: 4px; text-decoration: none; font-weight: bold; font-size: 0.85rem;">
                                 <i class="fa-solid fa-pen"></i> EDITAR
                             </a>
-                            <a href="eliminarTip.jsp?id=<%= idTip %>" style="background: #c83232; color: #fff; padding: 6px 14px; border-radius: 4px; text-decoration: none; font-weight: bold; font-size: 0.8rem;" onclick="return confirm('¿Estás seguro de eliminar este tip?');">
-                                <i class="fa-solid fa-trash"></i> ELIMINAR
-                            </a>
+                            <!-- Formulario Eliminar conectado al script unificado -->
+                            <form action="eliminar.jsp" method="POST" style="display:inline; margin:0;" onsubmit="return confirm('¿Estás seguro de eliminar este tip?');">
+                                <input type="hidden" name="modulo" value="tip">
+                                <input type="hidden" name="id" value="<%= idTip %>">
+                                <button type="submit" style="background: #c83232; color: #fff; border: none; padding: 6px 15px; border-radius: 4px; font-weight: bold; font-size: 0.85rem; cursor: pointer;">
+                                    <i class="fa-solid fa-trash"></i> ELIMINAR
+                                </button>
+                            </form>
                         </div>
                     <% } %>
                 </div>
@@ -209,10 +106,9 @@
                     try { if (conn != null) conn.close(); } catch (Exception e) {}
                 }
             %>
-            <div id="sinResultados" class="no-results">No se encontraron prompts que coincidan con tu búsqueda.</div>
+            <div id="sinResultados" class="no-results" style="display:none; text-align:center; padding:15px; color:#C2D0B6;">No se encontraron prompts que coincidan con tu búsqueda.</div>
         </main>
 
-        <!-- COLUMNA 3: Tabla de Contenido / Acciones Rápidas -->
         <aside class="docs-toc">
             <h4>Navegación</h4>
             <ul>
@@ -228,14 +124,14 @@
 
     </div>
 
-    <!-- Botón flotante azul clásico para subir -->
     <button id="btnSubir" class="btn-subir" title="Ir arriba">↑</button>
 
-    <!-- Footer-->
     <footer style="margin-top: 80px; padding: 25px 20px; background-color: var(--ecco-verde-oscuro); border-top: 1px solid var(--ecco-border); text-align: center; color: var(--ecco-celeste);">
-        <div style="max-width: 900px; margin: 0 auto; font-size: 0.85rem; line-height: 1.6;">
-            <p style="font-size: 0.78rem; color: #8FA87B;">&copy; 2026 Todos los derechos reservados. Uso académico e institucional.</p>
-        </div>
+    <div style="max-width: 900px; margin: 0 auto; font-size: 0.85rem; line-height: 1.6;">
+        <p style="font-size: 0.78rem; color: #8FA87B;">&copy; 2026 Todos los derechos reservados. Uso académico e institucional. 
+           | <a href="faq_privacidad.jsp" style="color: var(--ecco-azul-cielo); text-decoration: underline;">Política de Privacidad y FAQ</a>
+        </p>
+    </div>
     </footer>
 
     <script src="js/main.js"></script>

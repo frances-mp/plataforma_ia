@@ -22,105 +22,6 @@
     <title>Módulo de Aprendizaje - Guías</title>
     <link rel="stylesheet" href="css/style.css">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
-    <style>
-        header {
-            background-color: var(--ecco-verde-oscuro);
-            border-bottom: 1px solid var(--ecco-border);
-            padding: 12px 25px;
-        }
-
-        nav {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            max-width: 1250px;
-            margin: 0 auto;
-        }
-
-        .header-brand {
-            display: flex;
-            align-items: center;
-            gap: 12px;
-        }
-
-        .header-logo {
-            width: 38px;
-            height: auto;
-            border-radius: 6px;
-            mix-blend-mode: lighten;
-            filter: drop-shadow(0 0 8px rgba(108, 166, 205, 0.4));
-        }
-
-        nav h1 {
-            color: var(--ecco-celeste);
-            font-size: 0.92rem;
-            font-weight: 600;
-            line-height: 1.2;
-        }
-
-        nav a {
-            color: var(--ecco-celeste);
-            text-decoration: none;
-            font-size: 0.85rem;
-            font-weight: bold;
-            white-space: nowrap;
-            margin-left: 20px;
-        }
-        nav a:hover {
-            color: var(--ecco-azul-cielo);
-        }
-
-        /* Estilo para los enlaces de la barra lateral en el formato de 3 columnas */
-        .sidebar-link {
-            display: block;
-            width: 100%;
-            padding: 10px 15px;
-            background: rgba(11, 15, 18, 0.4);
-            border: 1px solid var(--ecco-border);
-            color: #C2D0B6;
-            border-radius: 6px;
-            text-decoration: none;
-            margin-bottom: 8px;
-            font-size: 0.88rem;
-            box-sizing: border-box;
-            transition: all 0.2s ease;
-        }
-        .sidebar-link:hover, .sidebar-link.active {
-            background: var(--ecco-azul-cielo);
-            color: var(--ecco-verde-oscuro);
-            font-weight: bold;
-        }
-
-        /* =========================================================
-           BOTÓN FLOTANTE AZUL CLÁSICO
-           ========================================================= */
-        .btn-subir {
-            position: fixed;
-            bottom: 25px;
-            right: 25px;
-            width: 48px;
-            height: 48px;
-            background-color: var(--ecco-azul-cielo);
-            color: var(--ecco-negro);
-            border: 1px solid var(--ecco-border);
-            border-radius: 50%;
-            font-size: 22px;
-            font-weight: bold;
-            cursor: pointer;
-            display: none;
-            align-items: center;
-            justify-content: center;
-            box-shadow: 0 6px 16px rgba(0, 0, 0, 0.6);
-            z-index: 9999;
-            transition: all 0.2s ease;
-        }
-
-        .btn-subir:hover {
-            background-color: #85B8DE;
-            transform: translateY(-4px);
-            box-shadow: 0 8px 20px rgba(108, 166, 205, 0.4);
-        }
-    </style>
 </head>
 <body class="page-interna">
 
@@ -193,12 +94,12 @@
                 <p><%= (leccionBreve != null) ? leccionBreve : "" %></p>
                 
                 <div class="clearfix" style="display: flex; justify-content: space-between; align-items: center; margin-top: 10px;">
-                    <a href="#modal_<%= idGuia %>" class="btn-leer">LEER LECCIÓN</a>
+                    <a href="#modal_<%= idGuia %>" class="btn-leer" style="background: var(--ecco-azul-cielo); color: var(--ecco-negro); padding: 6px 14px; border-radius: 4px; text-decoration: none; font-weight: bold; font-size: 0.8rem;">LEER LECCIÓN</a>
 
                     <!-- SOLO ADMINISTRADOR: Botones Editar y Eliminar -->
                     <% if (esAdmin) { %>
                         <div style="display: flex; gap: 8px;">
-                            <a href="editarGuia.jsp?id=<%= idGuia %>" style="background: var(--ecco-azul-cielo); color: var(--ecco-negro); padding: 6px 14px; border-radius: 4px; text-decoration: none; font-weight: bold; font-size: 0.8rem;">
+                            <a href="editar.jsp?modulo=guia&id=<%= idGuia %>" style="background: var(--ecco-azul-cielo); color: var(--ecco-negro); padding: 6px 14px; border-radius: 4px; text-decoration: none; font-weight: bold; font-size: 0.8rem;">
                                 <i class="fa-solid fa-pen"></i> EDITAR
                             </a>
                             <a href="eliminarGuia.jsp?id=<%= idGuia %>" style="background: #c83232; color: #fff; padding: 6px 14px; border-radius: 4px; text-decoration: none; font-weight: bold; font-size: 0.8rem;" onclick="return confirm('¿Estás seguro de eliminar esta guía?');">
@@ -253,9 +154,11 @@
 
     <!-- Footer-->
     <footer style="margin-top: 80px; padding: 25px 20px; background-color: var(--ecco-verde-oscuro); border-top: 1px solid var(--ecco-border); text-align: center; color: var(--ecco-celeste);">
-        <div style="max-width: 900px; margin: 0 auto; font-size: 0.85rem; line-height: 1.6;">
-            <p style="font-size: 0.78rem; color: #8FA87B;">&copy; 2026 Todos los derechos reservados. Uso académico e institucional.</p>
-        </div>
+    <div style="max-width: 900px; margin: 0 auto; font-size: 0.85rem; line-height: 1.6;">
+        <p style="font-size: 0.78rem; color: #8FA87B;">&copy; 2026 Todos los derechos reservados. Uso académico e institucional. 
+           | <a href="faq_privacidad.jsp" style="color: var(--ecco-azul-cielo); text-decoration: underline;">Política de Privacidad y FAQ</a>
+        </p>
+    </div>
     </footer>
 
     <script src="js/main.js"></script>
