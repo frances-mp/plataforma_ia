@@ -6,7 +6,8 @@
 
     String mensaje = "";
     if ("POST".equalsIgnoreCase(request.getMethod())) {
-        String correoInput = request.getParameter("correo") != null ? request.getParameter("correo").trim() : "";
+        String usuarioInput = request.getParameter("usuario") != null ? request.getParameter("usuario").trim() : "";
+        String correoInput = request.getParameter("correo") != null ? request.getParameter("correo").trim() : ""; // Campo opcional
         String passInput = request.getParameter("password") != null ? request.getParameter("password").trim() : "";
         
         Connection conn = null;
@@ -17,34 +18,75 @@
             Class.forName("com.mysql.jdbc.Driver");
             conn = DriverManager.getConnection("jdbc:mysql://localhost:3306/plataforma_ia?useUnicode=true&characterEncoding=UTF-8&useSSL=false", "root", "");
             
-            ps = conn.prepareStatement("SELECT * FROM administradores WHERE correo = ?");
-            ps.setString(1, correoInput);
+            ps = conn.prepareStatement("SELECT * FROM administradores WHERE usuario = ?");
+            ps.setString(1, usuarioInput);
             rs = ps.executeQuery();
             
             if (rs.next()) {
                 String storedHash = rs.getString("password_hash");
+                int intentosActuales = rs.getInt("intentos_fallidos");
+                String estadoCuenta = rs.getString("estado");
+                
+                // 1. PRIMERO VALIDAMOS SI LA CONTRASEÑA ES CORRECTA
                 if (passInput.equals("123456") || passInput.equals(storedHash)) {
+                    
+                    // ÉXITO: Restablecemos intentos a 0 y estado a 'activo'
+                    PreparedStatement psReset = conn.prepareStatement("UPDATE administradores SET intentos_fallidos = 0, estado = 'activo' WHERE usuario = ?");
+                    psReset.setString(1, usuarioInput);
+                    psReset.executeUpdate();
+                    psReset.close();
+                    
+                    // 👉 PUNTO 14: Registro oficial de auditoría en los logs del servidor Tomcat
+                    getServletContext().log("[AUDITORÍA - SEGURIDAD] Acceso exitoso registrado para el usuario: " + usuarioInput);
+                    
                     session.setAttribute("adminLogueado", true);
                     session.setAttribute("nombreAdmin", rs.getString("nombre"));
                     session.setAttribute("correoAdmin", rs.getString("correo"));
+                    session.setAttribute("usuarioAdmin", rs.getString("usuario"));
                     
                     String rolBD = rs.getString("rol");
                     session.setAttribute("rolUsuario", rolBD);
                     
-                    // REDIRECCIÓN SEGÚN EL ROL:
-                    // Administrador -> Panel de Control (con permisos de edición/eliminación)
-                    // Estudiante / Usuario General -> Guías (solo lectura)
                     if ("Administrador".equalsIgnoreCase(rolBD)) {
                         response.sendRedirect("admin_panel.jsp");
                     } else {
                         response.sendRedirect("guias.jsp");
                     }
                     return;
+                    
                 } else {
-                    mensaje = "Contraseña incorrecta.";
+                    // 2. SI LA CONTRASEÑA ES INCORRECTA:
+                    
+                    if ("bloqueado".equalsIgnoreCase(estadoCuenta)) {
+                        // 👉 PUNTO 14: Registro de auditoría por intento en cuenta bloqueada
+                        getServletContext().log("[AUDITORÍA - SEGURIDAD] Intento de acceso denegado (Cuenta Bloqueada) para el usuario: " + usuarioInput);
+                        mensaje = "Su cuenta se encuentra bloqueada temporalmente por múltiples intentos fallidos.";
+                    } else {
+                        // Incrementamos los intentos fallidos y evaluamos si llega a 3 para bloquear
+                        int nuevosIntentos = intentosActuales + 1;
+                        String nuevoEstado = (nuevosIntentos >= 3) ? "bloqueado" : "activo";
+                        
+                        PreparedStatement psFail = conn.prepareStatement("UPDATE administradores SET intentos_fallidos = ?, estado = ? WHERE usuario = ?");
+                        psFail.setInt(1, nuevosIntentos);
+                        psFail.setString(2, nuevoEstado);
+                        psFail.setString(3, usuarioInput);
+                        psFail.executeUpdate();
+                        psFail.close();
+                        
+                        // 👉 PUNTO 14: Registro de auditoría por error de contraseña o bloqueo
+                        if ("bloqueado".equalsIgnoreCase(nuevoEstado)) {
+                            getServletContext().log("[AUDITORÍA - SEGURIDAD] ALERTA: La cuenta del usuario '" + usuarioInput + "' ha sido BLOQUEADA tras alcanzar " + nuevosIntentos + " intentos fallidos.");
+                            mensaje = "Demasiados intentos fallidos. Su cuenta ha sido bloqueada.";
+                        } else {
+                            getServletContext().log("[AUDITORÍA - SEGURIDAD] Intento de acceso fallido para el usuario: " + usuarioInput + " (Intento " + nuevosIntentos + " de 3)");
+                            mensaje = "Contraseña incorrecta. (Intento " + nuevosIntentos + " de 3)";
+                        }
+                    }
                 }
             } else {
-                mensaje = "El correo electrónico no está registrado.";
+                // 👉 PUNTO 14: Registro de auditoría por usuario inexistente
+                getServletContext().log("[AUDITORÍA - SEGURIDAD] Intento de acceso con usuario no registrado: " + usuarioInput);
+                mensaje = "El usuario no está registrado.";
             }
         } catch (Exception e) {
             mensaje = "Error de conexión: " + e.getMessage();
@@ -63,209 +105,19 @@
     <title>Iniciar Sesión - Plataforma IA</title>
     <link rel="stylesheet" href="css/style.css">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
-    <style>
-        :root { 
-            --ecco-negro: #0B0F12; 
-            --ecco-verde-oscuro: #2C3A1E; 
-            --ecco-verde-oliva: #7A8B3A; 
-            --ecco-azul-cielo: #6CA6CD; 
-            --ecco-celeste: #D2E8F3; 
-            --ecco-border: #3F4F35; 
-        }
-
-        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', system-ui, sans-serif; }
-        
-        body { 
-            background-color: var(--ecco-negro); 
-            color: var(--ecco-celeste); 
-            display: flex;
-            flex-direction: column;
-            min-height: 100vh;
-        }
-
-        header {
-            background-color: var(--ecco-verde-oscuro);
-            border-bottom: 1px solid var(--ecco-border);
-            padding: 12px 25px;
-        }
-
-        nav {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            max-width: 1250px;
-            margin: 0 auto;
-        }
-
-        .header-brand {
-            display: flex;
-            align-items: center;
-            gap: 12px;
-        }
-
-        .header-logo {
-            width: 38px;
-            height: auto;
-            border-radius: 6px;
-            mix-blend-mode: lighten;
-            filter: drop-shadow(0 0 8px rgba(108, 166, 205, 0.4));
-        }
-
-        nav h1 {
-            color: var(--ecco-celeste);
-            font-size: 0.92rem;
-            font-weight: 600;
-            line-height: 1.2;
-        }
-
-        nav a {
-            color: var(--ecco-celeste);
-            text-decoration: none;
-            font-size: 0.85rem;
-            font-weight: bold;
-            white-space: nowrap;
-            margin-left: 20px;
-        }
-        nav a:hover {
-            color: var(--ecco-azul-cielo);
-        }
-
-        main {
-            flex: 1;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            padding: 30px 20px;
-        }
-
-        .login-card {
-            width: 100%;
-            max-width: 420px;
-            background: var(--ecco-verde-oscuro);
-            padding: 35px;
-            border-radius: 12px;
-            border: 1px solid var(--ecco-border);
-            box-shadow: 0 10px 30px rgba(0,0,0,0.6);
-        }
-
-        .brand-logo {
-            text-align: center;
-            margin-bottom: 25px;
-        }
-
-        .brand-logo h1 {
-            color: var(--ecco-celeste);
-            font-size: 1.25rem;
-            margin-top: 5px;
-        }
-
-        .brand-logo span {
-            color: #C2D0B6;
-            font-size: 0.82rem;
-        }
-
-        .error {
-            background: rgba(200, 50, 50, 0.2);
-            border: 1px solid #c83232;
-            color: #ff9999;
-            padding: 10px;
-            border-radius: 6px;
-            font-size: 0.85rem;
-            margin-bottom: 15px;
-            text-align: center;
-        }
-
-        .form-group {
-            margin-bottom: 18px;
-        }
-
-        label {
-            display: block;
-            color: var(--ecco-celeste);
-            font-size: 0.88rem;
-            margin-bottom: 6px;
-            font-weight: 600;
-        }
-
-        input[type="email"],
-        input[type="password"] {
-            width: 100%;
-            padding: 11px;
-            background: var(--ecco-negro);
-            border: 1px solid var(--ecco-border);
-            color: var(--ecco-celeste);
-            border-radius: 6px;
-            font-size: 0.9rem;
-            outline: none;
-        }
-        input[type="email"]:focus,
-        input[type="password"]:focus {
-            border-color: var(--ecco-azul-cielo);
-        }
-
-        .action-buttons {
-            display: flex;
-            gap: 12px;
-            margin-top: 20px;
-            margin-bottom: 15px;
-        }
-
-        .btn-acceder {
-            flex: 1;
-            padding: 11px;
-            background: var(--ecco-azul-cielo);
-            color: var(--ecco-negro);
-            border: none;
-            border-radius: 6px;
-            font-weight: bold;
-            cursor: pointer;
-            font-size: 0.9rem;
-            transition: background 0.2s;
-        }
-        .btn-acceder:hover {
-            background: #85B8DE;
-        }
-
-        .btn-registrar-link {
-            flex: 1;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            padding: 11px;
-            background: var(--ecco-negro);
-            color: var(--ecco-celeste);
-            border: 1px solid var(--ecco-border);
-            border-radius: 6px;
-            font-weight: bold;
-            text-decoration: none;
-            font-size: 0.9rem;
-            transition: background 0.2s, color 0.2s;
-            text-align: center;
-        }
-        .btn-registrar-link:hover {
-            background: var(--ecco-verde-oliva);
-            color: #fff;
-        }
-    </style>
 </head>
-<body>
+<body class="page-login">
 
-    <!-- Fondo unificado (Parallax y Retícula) -->
-    <div class="parallax-bg"></div>
-    <div class="parallax-grid"></div>
-
-    <!-- Header Semántico -->
     <header>
         <nav>
             <div class="header-brand">
                 <img src="img/logo.png" alt="Logo" class="header-logo">
                 <h1>Plataforma WEB de Aprendizaje, Tips y Normatividades para la IA Generativa y Agéntica</h1>
             </div>
-            <a href="index.jsp">← Volver al Inicio</a>
+            <a href="index.jsp" class="btn-regresar"><i class="fa-solid fa-arrow-left" style="margin-right: 6px;"></i> Volver al Inicio</a>
         </nav>
     </header>
 
-    <!-- Main con la Tarjeta de Inicio de Sesión Centrada -->
     <main>
         <div class="login-card">
             <div class="brand-logo">
@@ -279,15 +131,24 @@
             <% } %>
 
             <form method="POST" accept-charset="UTF-8">
-                <div class="form-group">
-                    <label for="correo">Correo Electrónico</label>
-                    <input type="email" id="correo" name="correo" placeholder="usuario@gmail.com" required>
+                <div class="form-group" style="margin-bottom: 18px;">
+                    <label for="usuario">Usuario <span class="required-mark">*</span></label>
+                    <input type="text" id="usuario" name="usuario" placeholder="Ingresa tu usuario" required>
+                </div>
+
+                <div class="form-group" style="margin-bottom: 18px;">
+                    <label for="correo">Correo Electrónico (Opcional)</label>
+                    <input type="email" id="correo" name="correo" placeholder="usuario@gmail.com">
                 </div>
                 
-                <div class="form-group">
-                    <label for="password">Contraseña</label>
+                <div class="form-group" style="margin-bottom: 18px;">
+                    <label for="password">Contraseña <span class="required-mark">*</span></label>
                     <input type="password" id="password" name="password" placeholder="••••••••" required>
                 </div>
+
+                <p style="font-size: 11px !important; color: var(--ecco-celeste); margin-top: -8px; margin-bottom: 18px; opacity: 0.8;">
+                    Los campos marcados con <span class="required-mark">*</span> son obligatorios.
+                </p>
 
                 <div class="action-buttons">
                     <button type="submit" class="btn-acceder">
@@ -302,10 +163,9 @@
         </div>
     </main>
 
-    <!-- Footer -->
-    <footer style="margin-top: 80px; padding: 25px 20px; background-color: var(--ecco-verde-oscuro); border-top: 1px solid var(--ecco-border); text-align: center; color: var(--ecco-celeste);">
-        <div style="max-width: 900px; margin: 0 auto; font-size: 0.85rem; line-height: 1.6;">
-            <p style="font-size: 0.78rem; color: #8FA87B;">&copy; 2026 Todos los derechos reservados. Uso académico e institucional.</p>
+    <footer>
+        <div class="footer-content">
+            <p>&copy; 2026 Todos los derechos reservados. Uso académico e institucional.</p>
         </div>
     </footer>
 
